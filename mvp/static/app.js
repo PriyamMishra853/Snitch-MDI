@@ -504,7 +504,7 @@ async function loadOrders() {
       </div>
       <div style="color:#CBD5E1; margin-bottom:4px;">
         ${o.items.map((i) => `${i.name} (${i.size})`).join(" + ")}
-        ${o.backup_sku ? `<br/><span style="color:#FCD34D;">+ Try-2-Fit Backup: ${o.backup_sku.name} (${o.backup_sku.size})</span>` : ""}
+        ${o.backup_sku ? `<br/><span style="color:#FCD34D;">+ Try-2-Fit Backup: ${o.backup_sku.name || o.backup_sku.sku_id} (${o.backup_sku.size})</span>` : ""}
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; color:#94A3B8;">
         <span>Hold: ₹${o.upi_hold_amount} | Settled: <strong style="color:#34D399;">₹${o.settled_amount}</strong> | CM2: <strong>₹${o.cm2_amount}</strong></span>

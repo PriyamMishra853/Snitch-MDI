@@ -338,7 +338,7 @@ def _seed_data(cur: sqlite3.Cursor) -> None:
             "SN-NOW-1041", "snitch_now", "BLR-IND-04", "Aarav Sharma",
             json.dumps([{"sku_id": "SN-LN-402", "name": "Midnight Black Structured Linen Shirt", "size": "L", "price": 1299},
                         {"sku_id": "SN-KR-118", "name": "Charcoal Korean Pleated Trouser", "size": "32", "price": 1199}]),
-            1, json.dumps({"sku_id": "SN-LN-402", "size": "M", "price": 1299}),
+            1, json.dumps({"sku_id": "SN-LN-402", "name": "Midnight Black Structured Linen Shirt", "size": "M", "price": 1299}),
             3797, 2498, 1213, "COMPLETED", 44, now - 3600,
         ),
     )
