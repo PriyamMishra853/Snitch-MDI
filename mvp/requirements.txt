@@ -1,0 +1,3 @@
+# Python 3.9+ standard library powers the core server, SQLite DB, and AI hybrid engine.
+# Pillow is pre-installed on most environments and enhances server-side VTON image compositing.
+Pillow>=9.0.0
