@@ -12,8 +12,13 @@ Snitch-MDI/
 ├── project-documentation/
 │   ├── MVP_IMPLEMENTATION_PLAN.md             # Full MVP architecture, DB schema & API plan
 │   ├── RESEARCH_AND_FACT_AUDIT.md             # Cross-verified financials & audit log
+│   ├── submission_5_slides/                   # ★ Competition Submission (Strict ≤5 Slides)
+│   │   ├── Snitch_Now_5_Slide_Case_Deck.pdf   # Executive 5-slide competition deck + ops/mgmt moat
+│   │   ├── Snitch_Now_5_Slide_Case_Deck.html  # Compiled HTML source
+│   │   ├── build_5slide_deck.py               # 5-slide builder script
+│   │   └── preview/                           # PNG renders of Slides 1–5
 │   └── proposal_12_page/
-│       ├── Snitch_Now_12_Page_Proposal.pdf    # Final 12-page evaluator-ready PDF
+│       ├── Snitch_Now_12_Page_Proposal.pdf    # Full 12-page deep technical PDF appendix
 │       ├── Snitch_Now_12_Page_Proposal.html   # Compiled HTML source
 │       ├── build_12page_pdf.py                # PDF builder
 │       ├── diagrams.py                        # Draw.io-grade SVG diagrams & charts
