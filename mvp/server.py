@@ -306,6 +306,22 @@ class SnitchHandler(BaseHTTPRequestHandler):
             code = m_scout.group(1).upper()
             return self._checkout_squad(code)
 
+        m_vote = re.match(r"^/api/squads/([A-Za-z0-9_-]+)/vote$", path)
+        if m_vote:
+            code = m_vote.group(1).upper()
+            member = body.get("member_name", "")
+            conn = get_conn()
+            conn.execute("UPDATE squad_members SET votes = votes + 1 WHERE room_code = ? AND member_name = ?", (code, member))
+            conn.commit()
+            conn.close()
+            return self._send_json(self._get_squad_detail(code))
+
+        m_swap = re.match(r"^/api/squads/([A-Za-z0-9_-]+)/swap$", path)
+        if m_swap:
+            code = m_swap.group(1).upper()
+            member_name = body.get("member_name", "")
+            return self._swap_squad_member(code, member_name)
+
         if path == "/api/orders/checkout":
             return self._checkout_solo(body)
 
@@ -361,6 +377,59 @@ class SnitchHandler(BaseHTTPRequestHandler):
             else:
                 m["assigned_outfit"] = None
         return {"room": room_d, "hub": hub, "members": members, "squad_total": total_val}
+
+    def _swap_squad_member(self, code: str, member_name: str) -> None:
+        conn = get_conn()
+        room = conn.execute("SELECT * FROM squad_rooms WHERE room_code = ?", (code,)).fetchone()
+        member = conn.execute("SELECT * FROM squad_members WHERE room_code = ? AND member_name = ?", (code, member_name)).fetchone()
+        if not room or not member:
+            conn.close()
+            return self._send_json({"error": "Room or member not found"}, 404)
+        room_d, m_d = dict(room), dict(member)
+        current = json.loads(m_d["assigned_outfit_json"]) if m_d["assigned_outfit_json"] else {}
+        cur_top = current.get("top")
+
+        tops = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT p.* FROM products p
+                JOIN hub_inventory i ON p.sku_id = i.sku_id
+                WHERE i.hub_id = ? AND i.size = ? AND i.qty >= 2 AND p.category IN ('top', 'outerwear')
+                """,
+                (room_d["hub_id"], m_d["top_size"]),
+            ).fetchall()
+        ]
+        bots = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT p.* FROM products p
+                JOIN hub_inventory i ON p.sku_id = i.sku_id
+                WHERE i.hub_id = ? AND i.size = ? AND i.qty >= 2 AND p.category = 'bottom'
+                """,
+                (room_d["hub_id"], m_d["bottom_size"]),
+            ).fetchall()
+        ]
+        # Pick next top != cur_top that fits budget with cheapest/matching bottom
+        valid_pairs = []
+        for t in tops:
+            for b in bots:
+                if t["price"] + b["price"] <= m_d["budget_max"]:
+                    valid_pairs.append((t, b))
+        if not valid_pairs:
+            valid_pairs = [(t, b) for t in tops for b in bots]
+        if valid_pairs:
+            alts = [pb for pb in valid_pairs if pb[0]["sku_id"] != cur_top]
+            chosen_t, chosen_b = alts[0] if alts else valid_pairs[0]
+            new_outfit = {"top": chosen_t["sku_id"], "bottom": chosen_b["sku_id"], "total": chosen_t["price"] + chosen_b["price"]}
+            conn.execute(
+                "UPDATE squad_members SET assigned_outfit_json = ?, vton_preview_ready = 1 WHERE id = ?",
+                (json.dumps(new_outfit), m_d["id"]),
+            )
+            conn.commit()
+        conn.close()
+        self._send_json(self._get_squad_detail(code))
 
     def _checkout_solo(self, body: Dict[str, Any]) -> None:
         hub_id = body.get("hub_id", "BLR-IND-04")

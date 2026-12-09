@@ -75,6 +75,10 @@ def run_tests():
         assert st == 200 and len(sq2["members"]) == 2
         tops = [m["assigned_outfit"]["top"]["sku_id"] for m in sq2["members"]]
         assert len(set(tops)) == 2, f"Expected non-identical tops, got {tops}"
+        st, sq_v = _req(base, f"/api/squads/{code}/vote", "POST", {"member_name": "Kabir"})
+        assert st == 200 and any(m["member_name"] == "Kabir" and m["votes"] == 2 for m in sq_v["members"])
+        st, sq_sw = _req(base, f"/api/squads/{code}/swap", "POST", {"member_name": "Kabir"})
+        assert st == 200
         st, sq_out = _req(base, f"/api/squads/{code}/checkout", "POST", {})
         assert st == 201 and sq_out["members_count"] == 2
 
