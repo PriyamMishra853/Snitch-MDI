@@ -687,7 +687,7 @@ h3 { font-size: 15px; font-weight: 800; }
   margin-bottom: 16px;
 }
 .sq-prev-card { text-align: center; font-size: 11.5px; }
-.sq-prev-card img { width: 100%; height: 220px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+.sq-prev-card img { width: 100%; height: 280px; object-fit: contain; background: #F2EEE6; border-radius: 6px; border: 1px solid var(--border); }
 
 .vton-history-row { display: flex; gap: 10px; overflow-x: auto; margin-top: 12px; padding-bottom: 4px; }
 .vton-hist-thumb { flex: 0 0 74px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; cursor: pointer; background: var(--bg); }
