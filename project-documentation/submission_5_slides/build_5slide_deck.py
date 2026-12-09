@@ -1,4 +1,4 @@
-"""Build the crisp, high-impact 5-slide competition submission PDF for Snitch Now 2.0."""
+"""Build the executive, fully balanced 5-slide competition submission PDF for Snitch Now 2.0."""
 
 import os
 import subprocess
@@ -29,7 +29,7 @@ body {
   background: #F8FAFC;
   position: relative;
   overflow: hidden;
-  padding: 24px 34px 38px 34px;
+  padding: 20px 32px 35px 32px;
   page-break-after: always;
   display: flex;
   flex-direction: column;
@@ -38,7 +38,7 @@ body {
 .slide.cover {
   background: linear-gradient(135deg, #090D16 0%, #0F172A 58%, #1E1B4B 100%);
   color: #F8FAFC;
-  padding: 28px 38px 40px 38px;
+  padding: 22px 34px 36px 34px;
 }
 
 .hdr {
@@ -46,15 +46,15 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   border-bottom: 1.5px solid #E2E8F0;
-  padding-bottom: 8px;
-  margin-bottom: 12px;
+  padding-bottom: 7px;
+  margin-bottom: 9px;
   flex-shrink: 0;
 }
-.eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: #4F46E5; margin-bottom: 2px; }
-.h1 { font-size: 21px; font-weight: 900; color: #0F172A; letter-spacing: -0.4px; line-height: 1.15; }
-.sub { font-size: 11.5px; color: #475569; margin-top: 2px; }
+.eyebrow { font-size: 9.8px; font-weight: 800; letter-spacing: 0.85px; text-transform: uppercase; color: #4F46E5; margin-bottom: 2px; }
+.h1 { font-size: 20px; font-weight: 900; color: #0F172A; letter-spacing: -0.35px; line-height: 1.15; }
+.sub { font-size: 11px; color: #475569; margin-top: 2px; }
 .pill {
-  font-size: 10px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+  font-size: 9.8px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
   border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; white-space: nowrap;
 }
 .pill.emerald { background: #ECFDF5; border-color: #059669; color: #065F46; }
@@ -62,168 +62,162 @@ body {
 .pill.amber { background: #FFFBEB; border-color: #D97706; color: #92400E; }
 
 .ftr {
-  position: absolute; left: 34px; right: 34px; bottom: 12px;
+  position: absolute; left: 32px; right: 32px; bottom: 10px;
   display: flex; justify-content: space-between; align-items: center;
-  font-size: 9.8px; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 6px;
+  font-size: 9.4px; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 5px;
 }
-.cover .ftr { left: 38px; right: 38px; color: #94A3B8; border-top-color: #334155; }
+.cover .ftr { left: 34px; right: 34px; color: #94A3B8; border-top-color: #334155; }
 a.lnk { color: #2563EB; text-decoration: none; font-weight: 700; }
-.cover a.lnk { color: #6EE7B7; }
+.cover a.lnk, .dark a.lnk { color: #6EE7B7; }
 
-.grid { display: grid; gap: 12px; }
+.grid { display: grid; gap: 10px; }
 .g2 { grid-template-columns: 1fr 1fr; }
 .g3 { grid-template-columns: 1fr 1fr 1fr; }
 .g4 { grid-template-columns: repeat(4, 1fr); }
 .g-12-8 { grid-template-columns: 1.18fr 0.82fr; }
-.g-11-9 { grid-template-columns: 1.08fr 0.92fr; }
+.g-11-9 { grid-template-columns: 1.06fr 0.94fr; }
 .g-9-11 { grid-template-columns: 0.92fr 1.08fr; }
 
-.card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 11px 14px; }
+.card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 9px; padding: 9px 12px; }
 .card.dark { background: #0F172A; color: #F8FAFC; border-color: #1E293B; }
 .card.emerald { background: #ECFDF5; border-color: #A7F3D0; }
 .card.indigo { background: #EEF2FF; border-color: #C7D2FE; }
 .card.amber { background: #FFFBEB; border-color: #FDE68A; }
 .card.rose { background: #FFF1F2; border-color: #FECDD3; }
 
-.ctitle { font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+.ctitle { font-size: 11.4px; font-weight: 800; color: #0F172A; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .dark .ctitle { color: #FFFFFF; }
-.badge { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: #F1F5F9; color: #334155; }
+.badge { font-size: 8.8px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: #F1F5F9; color: #334155; white-space: nowrap; }
 .badge.emerald { background: #D1FAE5; color: #065F46; }
 .badge.indigo { background: #E0E7FF; color: #3730A3; }
 .badge.amber { background: #FEF3C7; color: #92400E; }
 
 ul.clean { list-style: none; }
-ul.clean li { position: relative; padding-left: 12px; font-size: 10.6px; line-height: 1.38; color: #334155; margin-bottom: 4px; }
+ul.clean li { position: relative; padding-left: 11px; font-size: 10px; line-height: 1.38; color: #334155; margin-bottom: 4px; }
 ul.clean li:last-child { margin-bottom: 0; }
 ul.clean li::before { content: "▸"; position: absolute; left: 0; color: #4F46E5; font-weight: 800; }
 .dark ul.clean li { color: #CBD5E1; }
 .dark ul.clean li::before { color: #34D399; }
-p.body { font-size: 10.6px; line-height: 1.4; color: #334155; }
+p.body { font-size: 10.1px; line-height: 1.38; color: #334155; }
 .dark p.body { color: #CBD5E1; }
 
-table.tbl { width: 100%; border-collapse: collapse; font-size: 9.8px; }
-table.tbl th { background: #0F172A; color: #FFFFFF; text-align: left; padding: 5px 7px; font-weight: 700; }
-table.tbl td { padding: 4.8px 7px; border-bottom: 1px solid #E2E8F0; color: #1E293B; line-height: 1.3; vertical-align: top; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+table.tbl th { background: #0F172A; color: #FFFFFF; text-align: left; padding: 4.5px 7px; font-weight: 700; }
+table.tbl td { padding: 4.3px 7px; border-bottom: 1px solid #E2E8F0; color: #1E293B; line-height: 1.3; vertical-align: top; }
 table.tbl tr:nth-child(even) td { background: #F8FAFC; }
 table.tbl tr.hl td { background: #ECFDF5; font-weight: 700; color: #065F46; }
-table.tbl tr.tot td { background: #0F172A; color: #FFFFFF; font-weight: 800; }
-.mono { font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; }
+.mono { font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace; font-size: 9px; }
 """
 
 
 def footer(n: int) -> str:
     return (
         f'<div class="ftr">'
-        f'<span>Snitch Now 2.0 &bull; <a class="lnk" href="{GITHUB_URL}">{GITHUB_URL}</a></span>'
-        f'<span>&le; ₹30 Cr Budget &bull; 3 Metros (BLR, MUM, DEL-NCR) &bull; 60-Min SLA &bull; Q-Comm Co-opetition (+5.9%) &bull; 0% Deep Discounting</span>'
+        f'<span>Snitch Now 2.0 &bull; Repository &amp; Live Prototype: <a class="lnk" href="{GITHUB_URL}">{GITHUB_URL}</a></span>'
+        f'<span>Budget Ceiling: ₹30 Crore &bull; 3 Cities (Bengaluru, Mumbai MMR, Delhi-NCR) &bull; 60-Minute Delivery &bull; Quick-Commerce Partner Growth +5.9% &bull; No Deep Discounts</span>'
         f'<span style="font-weight:800;">Slide {n} / 5</span>'
         f'</div>'
     )
 
 
 def svg_cm2_bridge() -> str:
-    """Slide 2 Chart: Per-Order Net CM2 Bridge (Q-Comm vs Snitch Now 2.0)."""
+    """Slide 2 Chart: Per-Order Net Contribution Margin 2 Bridge (Quick-Commerce vs Snitch Now 2.0)."""
     return f"""
-    <svg viewBox="0 0 540 215" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
-      <rect x="1" y="1" width="538" height="213" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
-      <text x="14" y="21" font-size="10.5" font-weight="800" fill="#0F172A">Chart 2A: Per-Order Net CM2 Economics (INR / Order)</text>
-      <text x="14" y="34" font-size="8.5" fill="#64748B">Units: INR &amp; % Kept AOV | Source: Reconciled P&amp;L Model (18% GST on Q-Comm fee incl.)</text>
+    <svg viewBox="0 0 680 182" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
+      <rect x="1" y="1" width="678" height="180" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="14" y="19" font-size="10.5" font-weight="800" fill="#0F172A">Chart 2A: Per-Order Net Contribution Margin 2 (INR / Order)</text>
+      <text x="14" y="32" font-size="8.4" fill="#64748B">Units: Indian Rupees &amp; % of Order Value | Quick-Commerce includes 20% commission + 18% Goods &amp; Services Tax + 10% ads</text>
 
-      <line x1="54" y1="54" x2="54" y2="174" stroke="#94A3B8"/>
-      <line x1="54" y1="174" x2="515" y2="174" stroke="#94A3B8"/>
-      <text x="48" y="177" text-anchor="end" font-size="8" fill="#64748B">0</text>
-      <text x="48" y="134" text-anchor="end" font-size="8" fill="#64748B">500</text>
-      <text x="48" y="92" text-anchor="end" font-size="8" fill="#64748B">1,000</text>
-      <text x="48" y="57" text-anchor="end" font-size="8" fill="#64748B">1,400</text>
+      <line x1="54" y1="46" x2="54" y2="148" stroke="#94A3B8"/>
+      <line x1="54" y1="148" x2="650" y2="148" stroke="#94A3B8"/>
+      <text x="48" y="151" text-anchor="end" font-size="8" fill="#64748B">0</text>
+      <text x="48" y="116" text-anchor="end" font-size="8" fill="#64748B">500</text>
+      <text x="48" y="81" text-anchor="end" font-size="8" fill="#64748B">1,000</text>
+      <text x="48" y="51" text-anchor="end" font-size="8" fill="#64748B">1,400</text>
 
-      <!-- Scale: 1400 Rs = 119px -> 0.085 px/Rs -->
-      <!-- Q-Comm: GM 840 (h=71.4), Comm+Ads -504, Ret -95 -> CM2 241 (h=20.5) -->
-      <rect x="92" y="102.6" width="44" height="71.4" rx="3" fill="#CBD5E1"/>
-      <text x="114" y="97" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">GM ₹840</text>
-      <rect x="144" y="153.5" width="44" height="20.5" rx="3" fill="#D97706"/>
-      <text x="166" y="147" text-anchor="middle" font-size="9" font-weight="800" fill="#D97706">₹241</text>
-      <text x="140" y="187" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F172A">Q-Comm (16.1%)</text>
+      <rect x="105" y="89.2" width="48" height="58.8" rx="3" fill="#CBD5E1"/>
+      <text x="129" y="84" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">Gross ₹840</text>
+      <rect x="163" y="131.1" width="48" height="16.9" rx="3" fill="#D97706"/>
+      <text x="187" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#D97706">₹241</text>
+      <text x="158" y="161" text-anchor="middle" font-size="8.4" font-weight="700" fill="#0F172A">Quick-Commerce (16.1% Net)</text>
 
-      <!-- Snitch Now: GM 1276 (h=108.5), Net CM2 1030 (h=87.6) -->
-      <rect x="342" y="65.5" width="44" height="108.5" rx="3" fill="#94A3B8"/>
-      <text x="364" y="59" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">GM ₹1,276</text>
-      <rect x="394" y="86.4" width="44" height="87.6" rx="3" fill="#059669"/>
-      <text x="416" y="80" text-anchor="middle" font-size="9.5" font-weight="800" fill="#059669">₹1,030</text>
-      <text x="390" y="187" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F172A">Snitch Now 2.0 (46.8%)</text>
+      <rect x="260" y="54" width="168" height="22" rx="5" fill="#ECFDF5" stroke="#059669"/>
+      <text x="344" y="68.5" text-anchor="middle" font-size="8.6" font-weight="800" fill="#059669">4.27x Profit Uplift (+₹789/order)</text>
 
-      <rect x="196" y="48" width="134" height="21" rx="5" fill="#ECFDF5" stroke="#059669"/>
-      <text x="263" y="62" text-anchor="middle" font-size="8.4" font-weight="800" fill="#059669">4.27x CM2 (+₹789/order)</text>
+      <rect x="466" y="58.7" width="48" height="89.3" rx="3" fill="#94A3B8"/>
+      <text x="490" y="53" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">Gross ₹1,276</text>
+      <rect x="524" y="75.9" width="48" height="72.1" rx="3" fill="#059669"/>
+      <text x="548" y="70" text-anchor="middle" font-size="9.5" font-weight="800" fill="#059669">₹1,030</text>
+      <text x="519" y="161" text-anchor="middle" font-size="8.4" font-weight="700" fill="#0F172A">Snitch Now Direct (46.8% Net)</text>
 
-      <text x="14" y="204" font-size="8.2" fill="#475569"><tspan font-weight="700">Why:</tspan> Saves 23.6% comm+GST &amp; 10% ads; ₹2,200 outfit AOV + &lt;2.5% returns absorb ₹90 3PL &amp; ₹22 AI/VTON.</text>
+      <text x="14" y="174" font-size="8" fill="#475569"><tspan font-weight="700">Takeaway:</tspan> Own channel eliminates 33.6% marketplace fee + ad spend while 3-piece outfit selling lifts Average Order Value from ₹1,500 to ₹2,200.</text>
     </svg>
     """
 
 
-def svg_ai_arch_compact() -> str:
-    """Slide 3 Diagram: End-to-End AI, Squad & Inventory Architecture."""
+def svg_lifecycle_arch_s3() -> str:
+    """Slide 3 Diagram: Monthly Customer & AI System Workflow Loop."""
     return f"""
-    <svg viewBox="0 0 1368 185" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
+    <svg viewBox="0 0 1376 172" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
       <defs>
-        <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id="arw3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
         </marker>
       </defs>
-      <rect x="1" y="1" width="1366" height="183" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
-      <text x="16" y="21" font-size="10.5" font-weight="800" fill="#0F172A">PRODUCTION AI &amp; COMMERCE ARCHITECTURE (BUILT &amp; RUNNING IN LOCALHOST MVP — p95 SEARCH &lt; 320 ms)</text>
+      <rect x="1" y="1" width="1374" height="170" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+      <text x="16" y="19" font-size="10.4" font-weight="800" fill="#0F172A">END-TO-END COMMERCIAL FUNNEL &amp; GROUNDED ARTIFICIAL INTELLIGENCE WORKFLOW (LIVE IN LOCALHOST PROTOTYPE)</text>
 
-      <!-- 6 Connected Nodes -->
-      <rect x="16" y="36" width="195" height="96" rx="8" fill="#0F172A"/>
-      <text x="113" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="#34D399">1. Consumer Surface</text>
-      <text x="113" y="72" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Editorial Web/App + QR Bridge</text>
-      <text x="113" y="86" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Stylist Chat + Photo Upload</text>
-      <text x="113" y="100" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Squad Rooms (?squad=CODE)</text>
-      <text x="113" y="114" text-anchor="middle" font-size="8.3" fill="#FDE68A">Snitch Mirror VTON Studio</text>
+      <rect x="16" y="31" width="200" height="90" rx="8" fill="#0F172A"/>
+      <text x="116" y="49" text-anchor="middle" font-size="9.3" font-weight="800" fill="#34D399">1. Demand &amp; Acquisition</text>
+      <text x="116" y="64" text-anchor="middle" font-size="8.1" fill="#E2E8F0">In-Bag QR Pass (~₹20 Acquisition Cost)</text>
+      <text x="116" y="77" text-anchor="middle" font-size="8.1" fill="#E2E8F0">Thursday 6 PM Exclusive Early Drops</text>
+      <text x="116" y="90" text-anchor="middle" font-size="8.1" fill="#E2E8F0">WhatsApp Group Room Invitation Link</text>
+      <text x="116" y="103" text-anchor="middle" font-size="8.1" fill="#FDE68A">Natural-Language or Photo Search</text>
 
-      <rect x="234" y="36" width="206" height="96" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.4"/>
-      <text x="337" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3730A3">2. Session &amp; Intent Layer</text>
-      <text x="337" y="72" text-anchor="middle" font-size="8.3" fill="#312E81">Multi-turn Stylist Memory</text>
-      <text x="337" y="86" text-anchor="middle" font-size="8.3" fill="#312E81">SetFit Router + Gemini JSON</text>
-      <text x="337" y="100" text-anchor="middle" font-size="8.3" fill="#312E81">PIL/CLIP Color-Swatch Extract</text>
-      <text x="337" y="114" text-anchor="middle" font-size="8.3" fill="#312E81">Squad State (Redis/WebSockets)</text>
+      <rect x="236" y="31" width="206" height="90" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.3"/>
+      <text x="339" y="49" text-anchor="middle" font-size="9.3" font-weight="800" fill="#3730A3">2. Intent &amp; Memory</text>
+      <text x="339" y="64" text-anchor="middle" font-size="8.1" fill="#312E81">Extracts Event, Size, Style &amp; Budget</text>
+      <text x="339" y="77" text-anchor="middle" font-size="8.1" fill="#312E81">Multi-Turn Chat Refinement Memory</text>
+      <text x="339" y="90" text-anchor="middle" font-size="8.1" fill="#312E81">Extracts Uploaded Photo Colour Vibe</text>
+      <text x="339" y="103" text-anchor="middle" font-size="8.1" fill="#312E81">Syncs Shared Group Member Rules</text>
 
-      <rect x="463" y="36" width="222" height="96" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.4"/>
-      <text x="574" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="#075985">3. Hybrid Search &amp; Pre-Filter</text>
-      <text x="574" y="72" text-anchor="middle" font-size="8.3" fill="#0C4A6E">Qdrant (1024d Text + 512d CLIP</text>
-      <text x="574" y="86" text-anchor="middle" font-size="8.3" fill="#0C4A6E">+ SPLADE Sparse RRF &lt;35ms)</text>
-      <text x="574" y="100" text-anchor="middle" font-size="8.3" font-weight="700" fill="#059669">Pre-Filter: hub&le;4km &amp; qty&ge;2</text>
-      <text x="574" y="114" text-anchor="middle" font-size="8.3" fill="#0C4A6E">0% Hallucinated SKUs / Stockouts</text>
+      <rect x="462" y="31" width="218" height="90" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.3"/>
+      <text x="571" y="49" text-anchor="middle" font-size="9.3" font-weight="800" fill="#075985">3. Live Stock Pre-Filter</text>
+      <text x="571" y="64" text-anchor="middle" font-size="8.1" fill="#0C4A6E">Hybrid Text + Image Catalogue Search</text>
+      <text x="571" y="77" text-anchor="middle" font-size="8.1" fill="#0C4A6E">Under 320 ms 95th-Percentile Response</text>
+      <text x="571" y="90" text-anchor="middle" font-size="8.1" font-weight="700" fill="#059669">Filter: Store &le;4 km &amp; Quantity &ge;2</text>
+      <text x="571" y="103" text-anchor="middle" font-size="8.1" fill="#0C4A6E">Zero Fake Styles or Stockout Clashes</text>
 
-      <rect x="708" y="36" width="212" height="96" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
-      <text x="814" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065F46">4. Outfit &amp; Squad Solver</text>
-      <text x="814" y="72" text-anchor="middle" font-size="8.3" fill="#064E3B">Top+Bottom+Footwear Assembly</text>
-      <text x="814" y="86" text-anchor="middle" font-size="8.3" fill="#064E3B">Non-Identical Squad Harmonizer</text>
-      <text x="814" y="100" text-anchor="middle" font-size="8.3" fill="#064E3B">1P Fit-Vault Size DNA Rerank</text>
-      <text x="814" y="114" text-anchor="middle" font-size="8.3" fill="#064E3B">Inline Single-Piece Swapper</text>
+      <rect x="700" y="31" width="212" height="90" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+      <text x="806" y="49" text-anchor="middle" font-size="9.3" font-weight="800" fill="#065F46">4. Complete-Outfit Solver</text>
+      <text x="806" y="64" text-anchor="middle" font-size="8.1" fill="#064E3B">Builds Shirt + Trouser + Footwear Set</text>
+      <text x="806" y="77" text-anchor="middle" font-size="8.1" fill="#064E3B">Non-Identical Friends Group Harmony</text>
+      <text x="806" y="90" text-anchor="middle" font-size="8.1" fill="#064E3B">Re-Ranks via Customer Fit Vault DNA</text>
+      <text x="806" y="103" text-anchor="middle" font-size="8.1" fill="#064E3B">Lifts Order Value to ₹2,200 Basket</text>
 
-      <rect x="943" y="36" width="206" height="96" rx="8" fill="#0F172A" stroke="#D97706" stroke-width="1.4"/>
-      <text x="1046" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FBBF24">5. Commercial VTON &amp; DPDP</text>
-      <text x="1046" y="72" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Vertex/FASHN API (~₹5.10/img)</text>
-      <text x="1046" y="86" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Tucked/Untucked + Mood Render</text>
-      <text x="1046" y="100" text-anchor="middle" font-size="8.3" fill="#FDE68A">Visual Only != Fit Prediction</text>
-      <text x="1046" y="114" text-anchor="middle" font-size="8.3" fill="#E2E8F0">DPDP 24h Purge + C2PA Tag</text>
+      <rect x="932" y="31" width="210" height="90" rx="8" fill="#0F172A" stroke="#D97706" stroke-width="1.3"/>
+      <text x="1037" y="49" text-anchor="middle" font-size="9.3" font-weight="800" fill="#FBBF24">5. Virtual Try-On &amp; Privacy</text>
+      <text x="1037" y="64" text-anchor="middle" font-size="8.1" fill="#E2E8F0">Licensed Commercial Engine (~₹5.10/img)</text>
+      <text x="1037" y="77" text-anchor="middle" font-size="8.1" fill="#E2E8F0">Side-by-Side Look A/B &amp; Drape Toggle</text>
+      <text x="1037" y="90" text-anchor="middle" font-size="8.1" fill="#FDE68A">Look Preview &ne; Physical Fit Guarantee</text>
+      <text x="1037" y="103" text-anchor="middle" font-size="8.1" fill="#E2E8F0">24-Hour Auto-Delete Data Compliance</text>
 
-      <rect x="1172" y="36" width="180" height="96" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
-      <text x="1262" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E">6. Checkout &amp; 60m Loop</text>
-      <text x="1262" y="72" text-anchor="middle" font-size="8.3" fill="#78350F">UPI Pre-Auth (Try-2-Fit)</text>
-      <text x="1262" y="86" text-anchor="middle" font-size="8.3" fill="#78350F">Split vs Host Squad Pay</text>
-      <text x="1262" y="100" text-anchor="middle" font-size="8.3" fill="#78350F">&lt;60s POS CDC + Multi-3PL</text>
-      <text x="1262" y="114" text-anchor="middle" font-size="8.3" fill="#78350F">Keep/Reject Updates Fit Vault</text>
+      <rect x="1162" y="31" width="196" height="90" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+      <text x="1260" y="49" text-anchor="middle" font-size="9.3" font-weight="800" fill="#92400E">6. Checkout &amp; 60-Min Loop</text>
+      <text x="1260" y="64" text-anchor="middle" font-size="8.1" fill="#78350F">Split Friends Pay vs Host Checkout</text>
+      <text x="1260" y="77" text-anchor="middle" font-size="8.1" fill="#78350F">Unified Payments Interface Hold</text>
+      <text x="1260" y="90" text-anchor="middle" font-size="8.1" fill="#78350F">7-Minute Doorstep Try-2-Fit Window</text>
+      <text x="1260" y="103" text-anchor="middle" font-size="8.1" fill="#78350F">25-Second Monthly Repeat Purchase</text>
 
-      <line x1="211" y1="84" x2="232" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw)"/>
-      <line x1="440" y1="84" x2="461" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw)"/>
-      <line x1="685" y1="84" x2="706" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw)"/>
-      <line x1="920" y1="84" x2="941" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw)"/>
-      <line x1="1149" y1="84" x2="1170" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw)"/>
+      <line x1="216" y1="76" x2="234" y2="76" stroke="#334155" stroke-width="1.7" marker-end="url(#arw3)"/>
+      <line x1="442" y1="76" x2="460" y2="76" stroke="#334155" stroke-width="1.7" marker-end="url(#arw3)"/>
+      <line x1="680" y1="76" x2="698" y2="76" stroke="#334155" stroke-width="1.7" marker-end="url(#arw3)"/>
+      <line x1="912" y1="76" x2="930" y2="76" stroke="#334155" stroke-width="1.7" marker-end="url(#arw3)"/>
+      <line x1="1142" y1="76" x2="1160" y2="76" stroke="#334155" stroke-width="1.7" marker-end="url(#arw3)"/>
 
-      <!-- Feedback Arrow -->
-      <path d="M 1262 132 L 1262 158 L 113 158 L 113 134" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arw)"/>
-      <rect x="440" y="147" width="490" height="20" rx="4" fill="#ECFDF5"/>
-      <text x="685" y="160" text-anchor="middle" font-size="8.5" font-weight="800" fill="#065F46">Closed-Loop Telemetry: Doorstep Keep/Reject RFID Events Refine 1P Fit Vault &amp; Nightly EBO Size Depth</text>
+      <path d="M 1260 121 L 1260 147 L 116 147 L 116 123" fill="none" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arw3)"/>
+      <rect x="355" y="136" width="666" height="20" rx="4" fill="#ECFDF5"/>
+      <text x="688" y="149.5" text-anchor="middle" font-size="8.3" font-weight="800" fill="#065F46">Owned Data Compounding Loop: Every Doorstep Keep or Return Refines Customer Fit Vault &amp; Nightly Store Size Replenishment</text>
     </svg>
     """
 
@@ -231,76 +225,74 @@ def svg_ai_arch_compact() -> str:
 def svg_ops_pipeline() -> str:
     """Slide 4 Diagram: End-to-End 60-Min Store-to-Doorstep & Restock Operations Pipeline."""
     return f"""
-    <svg viewBox="0 0 1368 205" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
+    <svg viewBox="0 0 1376 178" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
       <defs>
-        <marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id="arw4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
         </marker>
       </defs>
-      <rect x="1" y="1" width="1366" height="203" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
-      <text x="16" y="22" font-size="11" font-weight="800" fill="#0F172A">END-TO-END 60-MINUTE OPERATIONS &amp; REVERSE-RESTOCK PIPELINE (AVG 46–52 MINS TO DOOR)</text>
+      <rect x="1" y="1" width="1374" height="176" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+      <text x="16" y="19" font-size="10.4" font-weight="800" fill="#0F172A">END-TO-END 60-MINUTE STORE OPERATIONS &amp; REVERSE-RESTOCK WORKFLOW (AVERAGE 46–52 MINUTES TO DOORSTEP)</text>
 
-      <!-- 6 Operational Stages -->
-      <rect x="16" y="38" width="204" height="92" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
-      <text x="118" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E">0–1m | Lock &amp; Guard</text>
-      <text x="118" y="73" text-anchor="middle" font-size="8.4" fill="#78350F">• &le;4 km hub polygon check</text>
-      <text x="118" y="87" text-anchor="middle" font-size="8.4" fill="#78350F">• &lt;60s CDC POS-ERP sync</text>
-      <text x="118" y="101" text-anchor="middle" font-size="8.4" fill="#78350F">• Reserve-1 walk-in guard</text>
-      <text x="118" y="115" text-anchor="middle" font-size="8.4" fill="#78350F">• UPI Pre-Auth hold</text>
+      <rect x="16" y="30" width="206" height="88" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+      <text x="119" y="47" text-anchor="middle" font-size="9.3" font-weight="800" fill="#92400E">0–1 Min | Reserve &amp; Lock</text>
+      <text x="119" y="62" text-anchor="middle" font-size="8.1" fill="#78350F">• Nearest store &le;4 km selected</text>
+      <text x="119" y="75" text-anchor="middle" font-size="8.1" fill="#78350F">• &lt;60 sec Point-of-Sale stock sync</text>
+      <text x="119" y="88" text-anchor="middle" font-size="8.1" fill="#78350F">• Reserve-1 walk-in safety lock</text>
+      <text x="119" y="101" text-anchor="middle" font-size="8.1" fill="#78350F">• Unified Payments Interface hold</text>
 
-      <rect x="242" y="38" width="204" height="92" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.4"/>
-      <text x="344" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3730A3">1–8m | Pick &amp; Steam</text>
-      <text x="344" y="73" text-anchor="middle" font-size="8.4" fill="#312E81">• Picker handheld (+₹25 SLA)</text>
-      <text x="344" y="87" text-anchor="middle" font-size="8.4" fill="#312E81">• RFID scan Primary + Backup</text>
-      <text x="344" y="101" text-anchor="middle" font-size="8.4" fill="#312E81">• Express steam &amp; zip pouch</text>
-      <text x="344" y="115" text-anchor="middle" font-size="8.4" fill="#312E81">• Front-desk staging bay</text>
+      <rect x="244" y="30" width="206" height="88" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.3"/>
+      <text x="347" y="47" text-anchor="middle" font-size="9.3" font-weight="800" fill="#3730A3">1–8 Min | Store Pick &amp; Steam</text>
+      <text x="347" y="62" text-anchor="middle" font-size="8.1" fill="#312E81">• Picker alert (+₹25 speed bonus)</text>
+      <text x="347" y="75" text-anchor="middle" font-size="8.1" fill="#312E81">• Barcode scan Primary + Backup size</text>
+      <text x="347" y="88" text-anchor="middle" font-size="8.1" fill="#312E81">• 90-sec express steam &amp; zip pouch</text>
+      <text x="347" y="101" text-anchor="middle" font-size="8.1" fill="#312E81">• Front-desk courier staging bay</text>
 
-      <rect x="468" y="38" width="204" height="92" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.4"/>
-      <text x="570" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#075985">8–15m | Multi-3PL Bid</text>
-      <text x="570" y="73" text-anchor="middle" font-size="8.4" fill="#0C4A6E">• Shiprocket Quick router</text>
-      <text x="570" y="87" text-anchor="middle" font-size="8.4" fill="#0C4A6E">• Shadowfax / Porter / Borzo</text>
-      <text x="570" y="101" text-anchor="middle" font-size="8.4" fill="#0C4A6E">• Thu–Sun 5–10 PM retainers</text>
-      <text x="570" y="115" text-anchor="middle" font-size="8.4" fill="#0C4A6E">• Auto-bid lowest ETA (&lt;10m)</text>
+      <rect x="472" y="30" width="206" height="88" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.3"/>
+      <text x="575" y="47" text-anchor="middle" font-size="9.3" font-weight="800" fill="#075985">8–15 Min | Delivery Dispatch</text>
+      <text x="575" y="62" text-anchor="middle" font-size="8.1" fill="#0C4A6E">• Auto-bid lowest arrival estimate</text>
+      <text x="575" y="75" text-anchor="middle" font-size="8.1" fill="#0C4A6E">• Shadowfax, Porter &amp; Borzo fleet</text>
+      <text x="575" y="88" text-anchor="middle" font-size="8.1" fill="#0C4A6E">• Peak Thu–Sun evening retainers</text>
+      <text x="575" y="101" text-anchor="middle" font-size="8.1" fill="#0C4A6E">• Under 10-min rider store pickup</text>
 
-      <rect x="694" y="38" width="204" height="92" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
-      <text x="796" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065F46">15–46m | 2W Hyperlocal</text>
-      <text x="796" y="73" text-anchor="middle" font-size="8.4" fill="#064E3B">• &le;4 km EBO/Pod transit</text>
-      <text x="796" y="87" text-anchor="middle" font-size="8.4" fill="#064E3B">• Monsoon Rain-Shield:</text>
-      <text x="796" y="101" text-anchor="middle" font-size="8.4" fill="#064E3B">  shrinks 4 km &rarr; 2.5 km</text>
-      <text x="796" y="115" text-anchor="middle" font-size="8.4" fill="#064E3B">• Live WhatsApp tracking</text>
+      <rect x="700" y="30" width="206" height="88" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+      <text x="803" y="47" text-anchor="middle" font-size="9.3" font-weight="800" fill="#065F46">15–46 Min | Two-Wheeler Ride</text>
+      <text x="803" y="62" text-anchor="middle" font-size="8.1" fill="#064E3B">• &le;4 km store delivery polygon</text>
+      <text x="803" y="75" text-anchor="middle" font-size="8.1" fill="#064E3B">• Monsoon Shield tightens to 2.5 km</text>
+      <text x="803" y="88" text-anchor="middle" font-size="8.1" fill="#064E3B">• Group bags colour-tagged by name</text>
+      <text x="803" y="101" text-anchor="middle" font-size="8.1" fill="#064E3B">• Live WhatsApp tracking link</text>
 
-      <rect x="920" y="38" width="204" height="92" rx="8" fill="#0F172A"/>
-      <text x="1022" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#34D399">46–53m | 7-Min Trial</text>
-      <text x="1022" y="73" text-anchor="middle" font-size="8.4" fill="#E2E8F0">• 7-min doorstep try-on</text>
-      <text x="1022" y="87" text-anchor="middle" font-size="8.4" fill="#E2E8F0">• Hard timer (₹30 fee &gt;10m)</text>
-      <text x="1022" y="101" text-anchor="middle" font-size="8.4" fill="#E2E8F0">• Rider scans kept RFID tag</text>
-      <text x="1022" y="115" text-anchor="middle" font-size="8.4" fill="#FDE68A">• UPI settles exact kept ₹</text>
+      <rect x="928" y="30" width="206" height="88" rx="8" fill="#0F172A"/>
+      <text x="1031" y="47" text-anchor="middle" font-size="9.3" font-weight="800" fill="#34D399">46–53 Min | 7-Min Try-2-Fit</text>
+      <text x="1031" y="62" text-anchor="middle" font-size="8.1" fill="#E2E8F0">• 7-min doorstep fit verification</text>
+      <text x="1031" y="75" text-anchor="middle" font-size="8.1" fill="#E2E8F0">• Hard timer (₹30 wait fee &gt;10 min)</text>
+      <text x="1031" y="88" text-anchor="middle" font-size="8.1" fill="#E2E8F0">• Courier scans kept garment tag</text>
+      <text x="1031" y="101" text-anchor="middle" font-size="8.1" fill="#FDE68A">• Charges only kept items instantly</text>
 
-      <rect x="1146" y="38" width="206" height="92" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.4"/>
-      <text x="1249" y="57" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">&le;120m | EBO Restock</text>
-      <text x="1249" y="73" text-anchor="middle" font-size="8.4" fill="#334155">• +₹25 return leg to origin EBO</text>
-      <text x="1249" y="87" text-anchor="middle" font-size="8.4" fill="#334155">• &lt;2 min steam QC &rarr; live rack</text>
-      <text x="1249" y="101" text-anchor="middle" font-size="8.4" fill="#334155">• 8 AM DC milk-run van</text>
-      <text x="1249" y="115" text-anchor="middle" font-size="8.4" fill="#334155">• Zero dark-store write-offs</text>
+      <rect x="1156" y="30" width="202" height="88" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="1.3"/>
+      <text x="1257" y="47" text-anchor="middle" font-size="9.3" font-weight="800" fill="#0F172A">&le;120 Min | Store Restock</text>
+      <text x="1257" y="62" text-anchor="middle" font-size="8.1" fill="#334155">• +₹25 return trip to origin store</text>
+      <text x="1257" y="75" text-anchor="middle" font-size="8.1" fill="#334155">• &lt;3 min steam quality check to rack</text>
+      <text x="1257" y="88" text-anchor="middle" font-size="8.1" fill="#334155">• 8:00 AM warehouse milk-run van</text>
+      <text x="1257" y="101" text-anchor="middle" font-size="8.1" fill="#334155">• Zero dead-stock write-offs</text>
 
-      <line x1="220" y1="84" x2="240" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw2)"/>
-      <line x1="446" y1="84" x2="466" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw2)"/>
-      <line x1="672" y1="84" x2="692" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw2)"/>
-      <line x1="898" y1="84" x2="918" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw2)"/>
-      <line x1="1124" y1="84" x2="1144" y2="84" stroke="#334155" stroke-width="1.8" marker-end="url(#arw2)"/>
+      <line x1="222" y1="74" x2="242" y2="74" stroke="#334155" stroke-width="1.7" marker-end="url(#arw4)"/>
+      <line x1="450" y1="74" x2="470" y2="74" stroke="#334155" stroke-width="1.7" marker-end="url(#arw4)"/>
+      <line x1="678" y1="74" x2="698" y2="74" stroke="#334155" stroke-width="1.7" marker-end="url(#arw4)"/>
+      <line x1="906" y1="74" x2="926" y2="74" stroke="#334155" stroke-width="1.7" marker-end="url(#arw4)"/>
+      <line x1="1134" y1="74" x2="1154" y2="74" stroke="#334155" stroke-width="1.7" marker-end="url(#arw4)"/>
 
-      <!-- Timeline Bar -->
-      <rect x="16" y="146" width="1336" height="44" rx="7" fill="#0F172A"/>
-      <rect x="26" y="154" width="60" height="28" rx="4" fill="#D97706"/>
-      <text x="56" y="172" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">0–1m</text>
-      <rect x="90" y="154" width="175" height="28" rx="4" fill="#4F46E5"/>
-      <text x="177" y="172" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">1–8m RFID Pick &amp; Steam</text>
-      <rect x="269" y="154" width="175" height="28" rx="4" fill="#0284C7"/>
-      <text x="356" y="172" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">8–15m 3PL Rider Pickup</text>
-      <rect x="448" y="154" width="600" height="28" rx="4" fill="#059669"/>
-      <text x="748" y="172" text-anchor="middle" font-size="8.8" font-weight="800" fill="#FFFFFF">15–46m Hyperlocal 2W Transit (&le;4 km Polygon | Avg 46–52 Mins)</text>
-      <rect x="1052" y="154" width="290" height="28" rx="4" fill="#1E293B" stroke="#34D399"/>
-      <text x="1197" y="172" text-anchor="middle" font-size="8.5" font-weight="800" fill="#34D399">46–53m Doorstep Trial + UPI Settlement</text>
+      <rect x="16" y="129" width="1342" height="36" rx="7" fill="#0F172A"/>
+      <rect x="24" y="135" width="66" height="24" rx="4" fill="#D97706"/>
+      <text x="57" y="150.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF">0–1 min</text>
+      <rect x="94" y="135" width="175" height="24" rx="4" fill="#4F46E5"/>
+      <text x="181" y="150.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF">1–8 min Store Pick &amp; Steam</text>
+      <rect x="273" y="135" width="175" height="24" rx="4" fill="#0284C7"/>
+      <text x="360" y="150.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF">8–15 min Rider Pickup</text>
+      <rect x="452" y="135" width="590" height="24" rx="4" fill="#059669"/>
+      <text x="747" y="150.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">15–46 min Two-Wheeler Transit (&le;4 km Store Zone | Avg 46–52 Minutes)</text>
+      <rect x="1046" y="135" width="304" height="24" rx="4" fill="#1E293B" stroke="#34D399"/>
+      <text x="1198" y="150.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#34D399">46–53 min Try-2-Fit + Instant Settlement</text>
     </svg>
     """
 
@@ -316,17 +308,17 @@ def svg_slide5_charts() -> str:
     pts = []
     for i, m in enumerate(months):
         x = 64 + i * 74
-        h_sn = sn[i] * 2.5
-        h_qc = qc[i] * 2.5
-        y_sn = 192 - h_sn
+        h_sn = sn[i] * 2.6
+        h_qc = qc[i] * 2.6
+        y_sn = 198 - h_sn
         y_qc = y_sn - h_qc
         bars += f"""
           <rect x="{x}" y="{y_qc:.1f}" width="36" height="{h_qc:.1f}" rx="2" fill="#F59E0B" opacity="0.88"/>
           <rect x="{x}" y="{y_sn:.1f}" width="36" height="{h_sn:.1f}" rx="2" fill="#059669"/>
-          <text x="{x+18}" y="{y_qc-5:.1f}" text-anchor="middle" font-size="8" font-weight="700" fill="#0F172A">{sn[i]+qc[i]:.1f}k</text>
-          <text x="{x+18}" y="205" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569">{m}</text>
+          <text x="{x+18}" y="{y_qc-4.5:.1f}" text-anchor="middle" font-size="8.1" font-weight="700" fill="#0F172A">{sn[i]+qc[i]:.1f}k</text>
+          <text x="{x+18}" y="211" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569">{m}</text>
         """
-        ly = 192 - sh[i] * 2.5
+        ly = 198 - sh[i] * 2.6
         pts.append((x + 18, ly, sh[i]))
 
     poly = " ".join(f"{px:.1f},{py:.1f}" for px, py, _ in pts)
@@ -338,69 +330,67 @@ def svg_slide5_charts() -> str:
     )
 
     return f"""
-    <svg viewBox="0 0 1368 258" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
+    <svg viewBox="0 0 1376 262" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:{FONT_SANS};">
       <!-- Chart 5A -->
-      <rect x="1" y="1" width="668" height="256" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
-      <text x="16" y="22" font-size="11" font-weight="800" fill="#0F172A">Chart 5A: Monthly Orders (k/mo) &amp; Snitch Now Share Ramp (M0–M12)</text>
-      <text x="16" y="36" font-size="8.6" fill="#64748B">Units: k orders/mo (Left) &amp; % Share (Right) | Illustrative Model (M0=15%)</text>
+      <rect x="1" y="1" width="676" height="260" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="16" y="21" font-size="11" font-weight="800" fill="#0F172A">Chart 5A: Monthly Orders &amp; Snitch Now Share Ramp (Month 0 to Month 12)</text>
+      <text x="16" y="34" font-size="8.5" fill="#64748B">Units: Thousand orders/month (Left) &amp; Share % (Right) | Illustrative projection from 15.0% baseline</text>
 
-      <rect x="16" y="46" width="10" height="10" rx="2" fill="#059669"/><text x="30" y="55" font-size="8.5" font-weight="700" fill="#0F172A">Snitch Now (4.5k&rarr;19.95k)</text>
-      <rect x="172" y="46" width="10" height="10" rx="2" fill="#F59E0B"/><text x="186" y="55" font-size="8.5" font-weight="700" fill="#0F172A">Q-Comm (+5.9%: 25.5k&rarr;27k)</text>
-      <circle cx="362" cy="51" r="4" fill="#4F46E5"/><text x="371" y="55" font-size="8.5" font-weight="800" fill="#4F46E5">Share % (15%&rarr;42.5%)</text>
+      <rect x="16" y="44" width="9" height="9" rx="2" fill="#059669"/><text x="29" y="52" font-size="8.4" font-weight="700" fill="#0F172A">Snitch Now Direct (4.5k&rarr;19.95k)</text>
+      <rect x="195" y="44" width="9" height="9" rx="2" fill="#F59E0B"/><text x="208" y="52" font-size="8.4" font-weight="700" fill="#0F172A">Quick-Commerce (+5.9%: 25.5k&rarr;27.0k)</text>
+      <circle cx="445" cy="48.5" r="3.8" fill="#4F46E5"/><text x="453" y="52" font-size="8.4" font-weight="800" fill="#4F46E5">Share % (15%&rarr;42.5%)</text>
 
-      <line x1="48" y1="67" x2="48" y2="192" stroke="#94A3B8"/>
-      <line x1="48" y1="192" x2="572" y2="192" stroke="#94A3B8"/>
-      <line x1="572" y1="67" x2="572" y2="192" stroke="#94A3B8"/>
-      <text x="42" y="195" text-anchor="end" font-size="8" fill="#64748B">0</text>
-      <text x="42" y="130" text-anchor="end" font-size="8" fill="#64748B">25k</text>
-      <text x="42" y="70" text-anchor="end" font-size="8" fill="#64748B">50k</text>
-      <text x="578" y="195" font-size="8" fill="#4F46E5">0%</text>
-      <text x="578" y="130" font-size="8" fill="#4F46E5">25%</text>
-      <text x="578" y="70" font-size="8" fill="#4F46E5">50%</text>
-      <!-- 40% line: 192 - 40*2.5 = 92 -->
-      <line x1="48" y1="92" x2="572" y2="92" stroke="#E11D48" stroke-dasharray="4,3"/>
-      <text x="54" y="88" font-size="7.8" font-weight="800" fill="#E11D48">40% Target Line</text>
+      <line x1="48" y1="68" x2="48" y2="198" stroke="#94A3B8"/>
+      <line x1="48" y1="198" x2="572" y2="198" stroke="#94A3B8"/>
+      <line x1="572" y1="68" x2="572" y2="198" stroke="#94A3B8"/>
+      <text x="42" y="201" text-anchor="end" font-size="8" fill="#64748B">0</text>
+      <text x="42" y="136" text-anchor="end" font-size="8" fill="#64748B">25k</text>
+      <text x="42" y="72" text-anchor="end" font-size="8" fill="#64748B">50k</text>
+      <text x="578" y="201" font-size="8" fill="#4F46E5">0%</text>
+      <text x="578" y="136" font-size="8" fill="#4F46E5">25%</text>
+      <text x="578" y="72" font-size="8" fill="#4F46E5">50%</text>
+      <line x1="48" y1="94" x2="572" y2="94" stroke="#E11D48" stroke-dasharray="4,3"/>
+      <text x="54" y="90" font-size="7.8" font-weight="800" fill="#E11D48">40% Target Line</text>
 
       {bars}
-      <polyline points="{poly}" fill="none" stroke="#4F46E5" stroke-width="2.2"/>
+      <polyline points="{poly}" fill="none" stroke="#4F46E5" stroke-width="2.1"/>
       {dots}
-      <text x="16" y="236" font-size="8.5" fill="#475569"><tspan font-weight="700">Takeaway:</tspan> Clears 40% in M11 and hits 42.5% at M12 while total fast orders expand +56.5% (30k &rarr; 46.95k/mo).</text>
+      <text x="16" y="241" font-size="8.5" fill="#475569"><tspan font-weight="700">Takeaway:</tspan> Clears 40% goal in Month 11 and exits Month 12 at 42.5% direct share while total fast orders grow +56.5% (30.0k to 46.95k/mo).</text>
 
       <!-- Chart 5B: Budget Allocation -->
-      <rect x="684" y="1" width="683" height="256" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
-      <text x="700" y="22" font-size="11" font-weight="800" fill="#0F172A">Chart 5B: Reconciled 12-Month Capital &amp; Opex Budget (₹30.00 Cr Cap)</text>
-      <text x="700" y="36" font-size="8.6" fill="#64748B">Units: INR Crore &amp; % Share | ₹27.50 Cr Active + ₹2.50 Cr SLA Reserve = ₹30.00 Cr Ceiling (0% Discount Burn)</text>
+      <rect x="692" y="1" width="683" height="260" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="708" y="21" font-size="11" font-weight="800" fill="#0F172A">Chart 5B: Reconciled 12-Month Capital &amp; Operating Budget (₹30.00 Crore Ceiling)</text>
+      <text x="708" y="34" font-size="8.5" fill="#64748B">Units: INR Crore &amp; % Share | ₹27.50 Crore Active Spend + ₹2.50 Crore Service Reserve = ₹30.00 Crore Total (Zero Coupon Burn)</text>
 
-      <line x1="875" y1="54" x2="875" y2="192" stroke="#94A3B8"/>
-      <line x1="875" y1="192" x2="1340" y2="192" stroke="#94A3B8"/>
-      <!-- Scale: 10 Cr = 400px -> 40 px/Cr -->
-      <text x="875" y="205" text-anchor="middle" font-size="8" fill="#64748B">0</text>
-      <text x="975" y="205" text-anchor="middle" font-size="8" fill="#64748B">2.5</text>
-      <text x="1075" y="205" text-anchor="middle" font-size="8" fill="#64748B">5.0</text>
-      <text x="1175" y="205" text-anchor="middle" font-size="8" fill="#64748B">7.5</text>
-      <text x="1275" y="205" text-anchor="middle" font-size="8" fill="#64748B">10.0 Cr</text>
+      <line x1="916" y1="54" x2="916" y2="196" stroke="#94A3B8"/>
+      <line x1="916" y1="196" x2="1352" y2="196" stroke="#94A3B8"/>
+      <text x="916" y="210" text-anchor="middle" font-size="8" fill="#64748B">0</text>
+      <text x="1008.5" y="210" text-anchor="middle" font-size="8" fill="#64748B">2.5</text>
+      <text x="1101" y="210" text-anchor="middle" font-size="8" fill="#64748B">5.0</text>
+      <text x="1193.5" y="210" text-anchor="middle" font-size="8" fill="#64748B">7.5</text>
+      <text x="1286" y="210" text-anchor="middle" font-size="8" fill="#64748B">10.0 Cr</text>
 
-      <text x="868" y="72" text-anchor="end" font-size="9" font-weight="700" fill="#0F172A">1. Hubs, Pods &amp; Stock</text>
-      <rect x="875" y="59" width="340" height="18" rx="4" fill="#0F172A"/>
-      <text x="1222" y="72" font-size="8.8" font-weight="800" fill="#0F172A">₹8.50 Cr (28.3%)</text>
+      <text x="908" y="72" text-anchor="end" font-size="8.7" font-weight="700" fill="#0F172A">1. Store Hubs, Pods &amp; Buffer Stock</text>
+      <rect x="916" y="59" width="314.5" height="18" rx="4" fill="#0F172A"/>
+      <text x="1237" y="72" font-size="8.6" font-weight="800" fill="#0F172A">₹8.50 Cr (28.3%)</text>
 
-      <text x="868" y="100" text-anchor="end" font-size="9" font-weight="700" fill="#0F172A">2. QR Bridge &amp; Social GTM</text>
-      <rect x="875" y="87" width="340" height="18" rx="4" fill="#059669"/>
-      <text x="1222" y="100" font-size="8.8" font-weight="800" fill="#059669">₹8.50 Cr (28.3%)</text>
+      <text x="908" y="101" text-anchor="end" font-size="8.7" font-weight="700" fill="#0F172A">2. QR Bridge, Squad &amp; Drop Marketing</text>
+      <rect x="916" y="88" width="314.5" height="18" rx="4" fill="#059669"/>
+      <text x="1237" y="101" font-size="8.6" font-weight="800" fill="#059669">₹8.50 Cr (28.3%)</text>
 
-      <text x="868" y="128" text-anchor="end" font-size="9" font-weight="700" fill="#0F172A">3. AI, VTON, Squad &amp; POS</text>
-      <rect x="875" y="115" width="212" height="18" rx="4" fill="#4F46E5"/>
-      <text x="1094" y="128" font-size="8.8" font-weight="800" fill="#4F46E5">₹5.30 Cr (17.7%)</text>
+      <text x="908" y="130" text-anchor="end" font-size="8.7" font-weight="700" fill="#0F172A">3. AI Stylist, Try-On, Squad &amp; Store Sync</text>
+      <rect x="916" y="117" width="196.1" height="18" rx="4" fill="#4F46E5"/>
+      <text x="1118" y="130" font-size="8.6" font-weight="800" fill="#4F46E5">₹5.30 Cr (17.7%)</text>
 
-      <text x="868" y="156" text-anchor="end" font-size="9" font-weight="700" fill="#0F172A">4. Pickers, 3PL &amp; Retainers</text>
-      <rect x="875" y="143" width="208" height="18" rx="4" fill="#0284C7"/>
-      <text x="1090" y="156" font-size="8.8" font-weight="800" fill="#0284C7">₹5.20 Cr (17.3%)</text>
+      <text x="908" y="159" text-anchor="end" font-size="8.7" font-weight="700" fill="#0F172A">4. Pickers, Delivery Fleet &amp; Retainers</text>
+      <rect x="916" y="146" width="192.4" height="18" rx="4" fill="#0284C7"/>
+      <text x="1114" y="159" font-size="8.6" font-weight="800" fill="#0284C7">₹5.20 Cr (17.3%)</text>
 
-      <text x="868" y="184" text-anchor="end" font-size="9" font-weight="700" fill="#0F172A">5. Monsoon/Festive Buffer</text>
-      <rect x="875" y="171" width="100" height="18" rx="4" fill="#D97706"/>
-      <text x="982" y="184" font-size="8.8" font-weight="800" fill="#D97706">₹2.50 Cr (8.3%)</text>
+      <text x="908" y="188" text-anchor="end" font-size="8.7" font-weight="700" fill="#0F172A">5. Monsoon &amp; Festive Delivery Buffer</text>
+      <rect x="916" y="175" width="92.5" height="18" rx="4" fill="#D97706"/>
+      <text x="1015" y="188" font-size="8.6" font-weight="800" fill="#D97706">₹2.50 Cr (8.3%)</text>
 
-      <text x="700" y="236" font-size="8.5" fill="#475569"><tspan font-weight="700">Payback Reality:</tspan> 146k Y1 orders yield ₹15.04 Cr CM2 (+₹7.39 Cr incremental); ₹27.5 Cr active spend pays back in ~18.1 mos.</text>
+      <text x="708" y="241" font-size="8.5" fill="#475569"><tspan font-weight="700">Payback Reality:</tspan> 146,000 Year-1 direct orders yield ₹15.04 Crore Contribution Profit (+₹7.39 Cr incremental); active spend pays back in ~18.1 months.</text>
     </svg>
     """
 
@@ -411,95 +401,108 @@ def build_slides() -> str:
     look_fs = f"file://{ASSETS_DIR}/look_fest_street.jpg"
     look_tp = f"file://{ASSETS_DIR}/look_trial_pouch.jpg"
 
-    # SLIDE 1: EXECUTIVE THESIS, ONE GAP & LIVE WORKING SOFTWARE
+    # SLIDE 1: EXECUTIVE THESIS, CORE GAP, FOUR-FUNCTION STRATEGY & UN-CROPPED WORKING SOFTWARE
     s1 = f"""
     <section class="slide cover">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="background:rgba(16,185,129,0.16); border:1px solid #10B981; color:#6EE7B7; padding:4px 12px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:0.8px;">
-          SNITCH NOW 2.0 &bull; 5-SLIDE COMPETITION SUBMISSION + LIVE WORKING MVP
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+        <span style="background:rgba(16,185,129,0.16); border:1px solid #10B981; color:#6EE7B7; padding:4px 12px; border-radius:999px; font-size:9.8px; font-weight:800; letter-spacing:0.6px;">
+          SNITCH NOW 2.0 &bull; 5-SLIDE CASE COMPETITION SUBMISSION + WORKING LOCALHOST SOFTWARE
         </span>
-        <span style="color:#CBD5E1; font-size:10.5px; font-weight:700;">
-          GitHub &amp; Localhost Software: <a class="lnk" href="{GITHUB_URL}">{GITHUB_URL}</a>
+        <span style="color:#CBD5E1; font-size:10.3px; font-weight:700;">
+          GitHub Repository &amp; Full Code: <a class="lnk" href="{GITHUB_URL}">{GITHUB_URL}</a>
         </span>
       </div>
 
-      <div class="grid g-11-9" style="gap:20px; flex:1; align-items:stretch;">
-        <!-- Left: Strategy, One Core Gap, Unfair Moat & KPIs -->
-        <div style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div class="grid g-11-9" style="gap:18px; flex:1; align-items:stretch;">
+        <!-- Left Column -->
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
           <div>
-            <h1 style="font-size:32px; font-weight:900; line-height:1.1; color:#FFFFFF; margin-bottom:8px;">
-              Turning 40 EBOs + Social-AI Into an<br/><span style="color:#34D399;">Owned 60-Min Fashion Engine</span>
+            <h1 style="font-size:30px; font-weight:900; line-height:1.1; color:#FFFFFF; margin-bottom:6px;">
+              Turning 40 Brand Stores + Social Styling Into an<br/><span style="color:#34D399;">Owned 60-Minute Fashion Engine</span>
             </h1>
-            <p style="font-size:12.2px; line-height:1.42; color:#CBD5E1; margin-bottom:11px;">
-              Scaling Snitch Now's fast-delivery share from <strong style="color:#FFFFFF;">15.0% to 42.5%</strong> in 12 months across
-              <strong style="color:#FFFFFF;">3 metros</strong> within <strong style="color:#FFFFFF;">₹30 Cr</strong> — by solving why occasion shoppers stay on Q-Commerce
-              while growing Blinkit/Zepto partner volume <strong style="color:#FBBF24;">+5.9%</strong> with <strong>0% deep discounting</strong>.
+            <p style="font-size:11.6px; line-height:1.4; color:#CBD5E1;">
+              Raising Snitch Now's fast-delivery order share from <strong style="color:#FFFFFF;">15.0% to 42.5%</strong> in 12 months across
+              <strong style="color:#FFFFFF;">3 metropolitan cities</strong> within <strong style="color:#FFFFFF;">₹30 Crore</strong> — solving why occasion shoppers stay on
+              Quick-Commerce apps while growing Blinkit/Zepto volume <strong style="color:#FBBF24;">+5.9%</strong> with <strong>zero deep discounting</strong>.
             </p>
           </div>
 
-          <div style="background:rgba(255,255,255,0.06); border:1px solid #334155; border-left:4px solid #34D399; border-radius:9px; padding:10px 13px; margin-bottom:10px;">
-            <div style="font-size:9.8px; font-weight:800; color:#34D399; letter-spacing:0.6px; margin-bottom:3px;">THE ONE CORE BEHAVIOUR GAP</div>
-            <p style="font-size:11.2px; font-weight:700; color:#FFFFFF; margin-bottom:3px;">
-              "The Occasion-Confidence &amp; Social-Styling Gap" (Speed Is NOT The Barrier)
+          <div style="background:rgba(255,255,255,0.06); border:1px solid #334155; border-left:4px solid #34D399; border-radius:8px; padding:9px 12px;">
+            <div style="font-size:9.4px; font-weight:800; color:#34D399; letter-spacing:0.5px; margin-bottom:2px;">ONE CORE CUSTOMER BEHAVIOUR GAP (DELIVERY SPEED IS NOT THE BARRIER)</div>
+            <p style="font-size:10.8px; font-weight:700; color:#FFFFFF; margin-bottom:2px;">
+              "The Occasion-Confidence &amp; Social-Styling Gap"
             </p>
-            <p style="font-size:10.3px; line-height:1.38; color:#CBD5E1;">
-              Gen Z opens Blinkit/Zepto daily for safe basics, yet 45–60m fashion peers (Myntra M-Now, Slikk) prove buyers wait 60 mins for evening outfits <em>if</em> look, social vibe, and fit are assured. Snitch Now today acts like a slower flat grid.
+            <p style="font-size:9.9px; line-height:1.35; color:#CBD5E1;">
+              Young buyers use Blinkit or Zepto daily for safe basics, yet 45–60 minute fashion peers prove buyers wait an hour for party or campus outfits <em>only when</em> complete outfit matching, friend approval, and exact fit are assured. Today Snitch Now feels like a slower flat product grid.
             </p>
           </div>
 
-          <div class="grid g3" style="gap:9px; margin-bottom:10px;">
-            <div style="background:rgba(79,70,229,0.18); border:1px solid #6366F1; border-radius:8px; padding:9px 10px;">
-              <div style="font-size:9.5px; font-weight:800; color:#A5B4FC; margin-bottom:3px;">1. SQUAD ROOMS (MOAT)</div>
-              <p style="font-size:10px; line-height:1.34; color:#E2E8F0;">Multi-player occasion coordination (1 host &rarr; 3.5 friends, Split UPI). Impossible on single-player Blinkit.</p>
+          <div class="grid g2" style="gap:8px;">
+            <div style="background:rgba(16,185,129,0.12); border:1px solid #10B981; border-radius:8px; padding:8px 10px;">
+              <div style="font-size:9.2px; font-weight:800; color:#6EE7B7; margin-bottom:2px;">1. MARKETING &amp; DEMAND ENGINE (ZERO COUPON WAR)</div>
+              <p style="font-size:9.7px; line-height:1.33; color:#E2E8F0;">Compliant In-Bag QR Style Passes inside Quick-Commerce parcels (~₹20 Customer Acquisition Cost), WhatsApp group links, and Thursday 6 PM Exclusive Drop Club (14 days before marketplaces).</p>
             </div>
-            <div style="background:rgba(255,255,255,0.06); border:1px solid #475569; border-radius:8px; padding:9px 10px;">
-              <div style="font-size:9.5px; font-weight:800; color:#FDE68A; margin-bottom:3px;">2. AI STYLIST + VTON</div>
-              <p style="font-size:10px; line-height:1.34; color:#E2E8F0;">Live EBO-grounded outfits + Lenskart-style Try-On (explicitly separating visual preview from fit prediction).</p>
+            <div style="background:rgba(79,70,229,0.18); border:1px solid #6366F1; border-radius:8px; padding:8px 10px;">
+              <div style="font-size:9.2px; font-weight:800; color:#A5B4FC; margin-bottom:2px;">2. PRODUCT &amp; SOCIAL STYLING MOAT</div>
+              <p style="font-size:9.7px; line-height:1.33; color:#E2E8F0;">Multi-player <strong>Squad Rooms</strong> (1 host invites 3.5 friends) + Live-Store Artificial Intelligence Stylist + Lenskart-inspired <strong>Virtual Try-On</strong> (visual preview strictly separated from body fit sizing).</p>
             </div>
-            <div style="background:rgba(16,185,129,0.14); border:1px solid #10B981; border-radius:8px; padding:9px 10px;">
-              <div style="font-size:9.5px; font-weight:800; color:#6EE7B7; margin-bottom:3px;">3. OPS &amp; TRY-2-FIT</div>
-              <p style="font-size:10px; line-height:1.34; color:#E2E8F0;">40 EBOs + 6 Pods (1,500+ SKUs), 14-day Drop Club, QR Style Pass &amp; UPI Pre-Auth 7m doorstep trial.</p>
+            <div style="background:rgba(245,158,11,0.12); border:1px solid #D97706; border-radius:8px; padding:8px 10px;">
+              <div style="font-size:9.2px; font-weight:800; color:#FDE68A; margin-bottom:2px;">3. SALES &amp; MERCHANDISING UPLIFT</div>
+              <p style="font-size:9.7px; line-height:1.33; color:#E2E8F0;">Complete 3-piece outfit bundling lifts Average Order Value (AOV) from ₹1,500 basics to <strong>₹2,200</strong> (+47%), multiplying Net Contribution Profit from ₹241 to <strong>₹1,030 per order</strong>.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.06); border:1px solid #475569; border-radius:8px; padding:8px 10px;">
+              <div style="font-size:9.2px; font-weight:800; color:#93C5FD; margin-bottom:2px;">4. STORE OPERATIONS &amp; DOORSTEP ASSURANCE</div>
+              <p style="font-size:9.7px; line-height:1.33; color:#E2E8F0;"><strong>40 Exclusive Brand Outlets (EBOs) + 6 Micro-Pods</strong> unlock 1,500+ styles within 4 km, governed by Reserve-1 stock guard, multi-fleet delivery, and <strong>7-minute Try-2-Fit</strong> holding &lt;2.5% returns.</p>
             </div>
           </div>
 
-          <div class="grid g4" style="gap:9px;">
-            <div style="background:#064E3B; border:1px solid #10B981; border-radius:8px; padding:8px 10px;">
-              <div style="font-size:9px; font-weight:700; color:#6EE7B7;">SHARE TARGET</div>
-              <div style="font-size:19px; font-weight:900; color:#FFFFFF;">15% &rarr; 42.5%</div>
-              <div style="font-size:9px; color:#A7F3D0;">Total fast pie +56.5%</div>
+          <div style="background:rgba(255,255,255,0.04); border:1px solid #334155; border-radius:8px; padding:7px 11px; font-size:9.8px; color:#CBD5E1;">
+            <strong style="color:#FFFFFF;">Target Segment &amp; Footprint:</strong> Urban Gen Z &amp; Young Millennials (18–28 years) dressing for college fests, dates, nightlife &amp; trips across <strong style="color:#6EE7B7;">Bengaluru, Mumbai Metropolitan Region &amp; Delhi-NCR</strong> (46 active local nodes; Hyderabad deferred to Year 2).
+          </div>
+
+          <div class="grid g4" style="gap:8px;">
+            <div style="background:#064E3B; border:1px solid #10B981; border-radius:8px; padding:7px 10px;">
+              <div style="font-size:8.7px; font-weight:700; color:#6EE7B7;">ORDER SHARE GOAL</div>
+              <div style="font-size:18px; font-weight:900; color:#FFFFFF;">15% &rarr; 42.5%</div>
+              <div style="font-size:8.7px; color:#A7F3D0;">Total fast market +56.5%</div>
             </div>
-            <div style="background:#1E293B; border:1px solid #475569; border-radius:8px; padding:8px 10px;">
-              <div style="font-size:9px; font-weight:700; color:#93C5FD;">CM2 UPLIFT</div>
-              <div style="font-size:19px; font-weight:900; color:#FFFFFF;">4.27x</div>
-              <div style="font-size:9px; color:#CBD5E1;">₹1,030 vs ₹241 Q-Comm</div>
+            <div style="background:#1E293B; border:1px solid #475569; border-radius:8px; padding:7px 10px;">
+              <div style="font-size:8.7px; font-weight:700; color:#93C5FD;">PROFIT PER ORDER</div>
+              <div style="font-size:18px; font-weight:900; color:#FFFFFF;">4.27x (₹1,030)</div>
+              <div style="font-size:8.7px; color:#CBD5E1;">vs. ₹241 Quick-Commerce</div>
             </div>
-            <div style="background:#1E293B; border:1px solid #475569; border-radius:8px; padding:8px 10px;">
-              <div style="font-size:9px; font-weight:700; color:#FCD34D;">BUDGET CAP</div>
-              <div style="font-size:19px; font-weight:900; color:#FFFFFF;">₹27.5 Cr</div>
-              <div style="font-size:9px; color:#CBD5E1;">+ ₹2.5 Cr SLA buffer</div>
+            <div style="background:#1E293B; border:1px solid #475569; border-radius:8px; padding:7px 10px;">
+              <div style="font-size:8.7px; font-weight:700; color:#FCD34D;">12-MONTH BUDGET</div>
+              <div style="font-size:18px; font-weight:900; color:#FFFFFF;">₹27.5 Crore</div>
+              <div style="font-size:8.7px; color:#CBD5E1;">+ ₹2.5 Cr Contingency</div>
             </div>
-            <div style="background:#1E293B; border:1px solid #475569; border-radius:8px; padding:8px 10px;">
-              <div style="font-size:9px; font-weight:700; color:#C4B5FD;">YEAR-1 IMPACT</div>
-              <div style="font-size:19px; font-weight:900; color:#FFFFFF;">₹32.1 Cr</div>
-              <div style="font-size:9px; color:#CBD5E1;">146k orders | ₹15.0 Cr CM2</div>
+            <div style="background:#1E293B; border:1px solid #475569; border-radius:8px; padding:7px 10px;">
+              <div style="font-size:8.7px; font-weight:700; color:#C4B5FD;">YEAR-1 SCALE</div>
+              <div style="font-size:18px; font-weight:900; color:#FFFFFF;">₹32.12 Crore</div>
+              <div style="font-size:8.7px; color:#CBD5E1;">146,000 Direct Orders</div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Live Working MVP Showcase -->
-        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-          <div style="background:#FFFFFF; border-radius:10px; padding:10px; border:1px solid #334155;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
-              <span style="font-size:10px; font-weight:800; color:#0F172A;">BUILT &amp; VERIFIED SOFTWARE PROTOTYPE (NOT JUST SLIDES)</span>
-              <span style="font-size:9.5px; font-weight:800; background:#ECFDF5; color:#065F46; padding:2px 8px; border-radius:999px;">7/7 API Tests Pass</span>
+        <!-- Right Column: Un-cropped Storefront Screenshot + Localhost Quickstart -->
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+          <div style="background:#FFFFFF; border-radius:10px; padding:9px; border:1px solid #334155; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:9.8px; font-weight:800; color:#0F172A;">BUILT &amp; TESTED WORKING PROTOTYPE (NOT A SLIDE-ONLY CONCEPT)</span>
+              <span style="font-size:9px; font-weight:800; background:#ECFDF5; color:#065F46; padding:2px 8px; border-radius:999px;">7/7 API Tests Pass</span>
             </div>
-            <img src="{mvp_shot}" alt="Snitch Now 2.0 Localhost Storefront MVP" style="width:100%; height:355px; object-fit:cover; object-position:top; border-radius:6px; border:1px solid #E2E8F0;"/>
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; display:flex; justify-content:center; align-items:center;">
+              <img src="{mvp_shot}" alt="Snitch Now 2.0 Localhost Storefront Prototype" style="width:100%; height:415px; object-fit:contain; object-position:center; background:#FFFFFF;"/>
+            </div>
           </div>
-          <div style="background:rgba(255,255,255,0.06); border:1px solid #334155; border-radius:9px; padding:10px 13px;">
-            <div style="font-size:10px; font-weight:800; color:#6EE7B7; margin-bottom:4px;">RUN OUR FULL-STACK PROTOTYPE ON LOCALHOST IN 1 COMMAND</div>
-            <p style="font-size:10.3px; color:#E2E8F0; line-height:1.4;">
-              <span class="mono" style="background:#0F172A; padding:2px 6px; border-radius:4px; color:#FDE68A;">git clone {GITHUB_URL}.git &amp;&amp; python3 mvp/server.py</span><br/>
-              Includes SQLite 3-city inventory, Reserve-1 stock guard, multi-turn AI Stylist, PIL color-swatch visual search, Squad Rooms (<span class="mono">?squad=CODE</span>), real-photo VTON compositing, and live 60m order stepper.
+
+          <div style="background:rgba(255,255,255,0.06); border:1px solid #334155; border-radius:9px; padding:9px 12px;">
+            <div style="font-size:9.5px; font-weight:800; color:#6EE7B7; margin-bottom:4px;">LIVE WORKING FEATURES IN PROTOTYPE + 1-MINUTE LOCAL SETUP</div>
+            <p style="font-size:9.6px; color:#E2E8F0; line-height:1.4; margin-bottom:5px;">
+              <span class="mono" style="background:#0F172A; padding:2px 6px; border-radius:4px; color:#FDE68A;">git clone {GITHUB_URL}.git &amp;&amp; cd Snitch-MDI &amp;&amp; python3 mvp/server.py</span>
+            </p>
+            <p style="font-size:9.5px; color:#CBD5E1; line-height:1.38;">
+              Open <strong style="color:#FFFFFF;">http://localhost:8080</strong> &bull; Interactive 3-city store inventory, Reserve-1 stock guard, multi-turn Stylist chat, photo colour matching, live <span class="mono">?squad=CODE</span> Group Rooms, real-photo Virtual Try-On compositing, 60-minute tracker &amp; Strategy Console.
             </p>
           </div>
         </div>
@@ -508,74 +511,99 @@ def build_slides() -> str:
     </section>
     """
 
-    # SLIDE 2: MARKET REALITY, CO-OPETITION & UNIT ECONOMICS
+    # SLIDE 2: MARKET DIAGNOSIS, CHANNEL CO-OPETITION & UNIT ECONOMICS
     s2 = f"""
     <section class="slide">
       <div class="hdr">
         <div>
-          <div class="eyebrow">02 | Market Diagnosis, Co-opetition &amp; Unit Economics</div>
-          <div class="h1">Why Exiting Q-Commerce Backfires — And How Co-opetition Delivers 4.27x CM2</div>
-          <div class="sub">Grounded in verified FY24–FY26 Snitch filings, Bain/Redseer 2025–26 benchmarks, and 18% GST-reconciled unit economics.</div>
+          <div class="eyebrow">02 | Market Diagnosis, Channel Co-opetition, Merchandising Split &amp; Unit Economics</div>
+          <div class="h1">Why Exiting Quick-Commerce Backfires — And How Co-opetition Delivers 4.27x Profit per Order</div>
+          <div class="sub">Grounded in Snitch FY24–FY26 filings, Bain &amp; Redseer retail benchmarks, and 18% Goods &amp; Services Tax (GST) reconciled P&amp;L economics.</div>
         </div>
-        <span class="pill emerald">Verified Facts vs. Assumptions</span>
+        <span class="pill emerald">Facts vs. Assumptions Audited</span>
       </div>
 
-      <div class="grid g3" style="margin-bottom:10px;">
+      <div class="grid g3" style="margin-bottom:9px;">
         <div class="card rose">
-          <div class="ctitle">1. "Rented Customer" Bleed <span class="badge">23.6% + 10%</span></div>
+          <div class="ctitle">1. "Rented Customer" Margin Bleed <span class="badge">33.6% Fee Drain</span></div>
           <ul class="clean">
-            <li>Snitch scaled FY24 ₹240 Cr &rarr; FY25 ₹498 Cr &rarr; <strong>FY26 ₹835 Cr</strong> (+68% YoY), yet posted ₹27 Cr net loss (Entrackr Nov 2026).</li>
-            <li>Q-Commerce takes <strong>20% + 18% GST (23.6%)</strong> + <strong>10% ads</strong> and gives <strong>0% 1P data</strong>, leaving ₹241 CM2 (16.1%).</li>
+            <li>Snitch scaled FY24 ₹240 Cr &rarr; FY25 ₹498 Cr &rarr; <strong>FY26 ₹835 Crore Revenue</strong> (+68% Year-over-Year), yet posted ₹27 Cr net loss (Entrackr Nov 2026).</li>
+            <li>Blinkit &amp; Zepto deduct <strong>20% commission + 18% GST (23.6%)</strong> plus <strong>10% ad spend</strong> and withhold 100% customer data, leaving only <strong>₹241 profit</strong>.</li>
           </ul>
         </div>
         <div class="card amber">
-          <div class="ctitle">2. "Tiny Rack" vs. 142 EBOs <span class="badge amber">Unfair Asset</span></div>
+          <div class="ctitle">2. "Tiny Rack" vs. 142 Brand Stores <span class="badge amber">Unfair Retail Asset</span></div>
           <ul class="clean">
-            <li>Dark stores (1,500–3,000 sq ft) cap Snitch to 15–40 basics. Meanwhile Snitch owns <strong>142 EBOs</strong> ($40M Series B, 200+ styles/mo).</li>
-            <li>Activating 40 EBOs + 6 lean Micro-Pods unlocks <strong>1,200–1,500+ full S–XXL SKUs</strong> within &le;4 km at zero extra showroom rent.</li>
+            <li>Grocery dark stores (1,500–3,000 sq ft) restrict fashion racks to 15–40 basics. Snitch already owns <strong>142 Exclusive Brand Outlets (EBOs)</strong> ($40M Series B).</li>
+            <li>Activating 40 metropolitan stores + 6 dark Micro-Pods unlocks <strong>1,200–1,500+ full S–XXL styles</strong> within 4 km at zero extra high-street rent.</li>
           </ul>
         </div>
         <div class="card emerald">
-          <div class="ctitle">3. Split-Catalog Co-opetition <span class="badge emerald">+5.9% Partner</span></div>
+          <div class="ctitle">3. Split-Catalog Co-opetition <span class="badge emerald">+5.9% Partner Growth</span></div>
           <ul class="clean">
-            <li><strong>Q-Comm Keeps:</strong> 60–80 high-turn basics (₹499–₹999, &lt;6% return risk) growing 25.5k &rarr; 27.0k/mo via 2.5–3M+ daily opens.</li>
-            <li><strong>In-Bag QR Style Pass:</strong> Compliant hangtag converts basics buyers to Snitch Now occasion outfits at <strong>~₹20 CAC</strong>.</li>
+            <li><strong>Partners Keep High-Turn Basics:</strong> 60–80 everyday tees, vests &amp; socks (₹499–₹999, &lt;6% returns) grow 25,500 &rarr; 27,000/month via daily grocery visits.</li>
+            <li><strong>Compliant Bag QR Bridge:</strong> Hangtag converts basics buyers into Snitch Now occasion outfits at <strong>~₹20 Customer Acquisition Cost</strong> cleanly.</li>
           </ul>
         </div>
       </div>
 
-      <div class="grid g-11-9" style="gap:14px; flex:1;">
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div style="height:215px;">{svg_cm2_bridge()}</div>
-          <div class="card" style="padding:9px 13px; flex:1;">
-            <div class="ctitle">Verified Real-World Facts vs. Case Exercise Assumptions <span class="badge">100% Transparent</span></div>
+      <div class="grid g-11-9" style="gap:12px; flex:1;">
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+          <div style="height:184px;">{svg_cm2_bridge()}</div>
+
+          <div class="card" style="padding:8px 12px;">
+            <div class="ctitle">Full Per-Order Unit Economics Ledger (INR) <span class="badge indigo">18% GST Reconciled</span></div>
             <table class="tbl">
-              <thead><tr><th>Verified Ground Truth (Dated Sources)</th><th>Case Assumptions (Modelled)</th></tr></thead>
+              <thead><tr><th>Profit &amp; Loss Line Item</th><th>Quick-Commerce</th><th>Snitch Now 2.0</th><th>Commercial &amp; Operations Driver</th></tr></thead>
               <tbody>
-                <tr><td>• FY24 ₹240 Cr &rarr; FY25 ₹498 Cr &rarr; <strong>FY26 ₹835 Cr</strong>; $40M Series B; <strong>142 EBOs</strong>.</td><td>• 15% baseline share (4.5k/mo vs 25.5k Q-Comm); ₹30 Cr hard cap.</td></tr>
-                <tr><td>• Bain 2025: Q-Comm ~16–17% e-retail; Lenskart 3D VTON cuts returns ~20%&rarr;12%.</td><td>• ₹2,200 complete-outfit AOV (matching EBO AOV); &lt;2.5% post-trial returns.</td></tr>
+                <tr><td><strong>Average Order Value (AOV)</strong></td><td>₹1,500 (Single Basic)</td><td><strong>₹2,200 (3-Piece Outfit)</strong></td><td>AI Stylist completes full looks (+47% basket size)</td></tr>
+                <tr><td><strong>Gross Product Margin (56% / 58%)</strong></td><td>₹840</td><td><strong>₹1,276</strong></td><td>Direct price integrity (zero deep-discount war)</td></tr>
+                <tr><td><strong>Commission + 18% GST + Ads</strong></td><td style="color:#DC2626;">-₹504 (33.6% drain)</td><td style="color:#059669;"><strong>₹0</strong></td><td>Saves rented marketplace tax &amp; sponsored bidding</td></tr>
+                <tr><td><strong>Delivery, Pick, AI &amp; Return Cost</strong></td><td>-₹95 (returns/shrink)</td><td>-₹246 (₹90 Delivery, ₹22 AI, Fees/Ret)</td><td>Try-2-Fit keeps returns &lt;2.5%; AI ~₹22/order</td></tr>
+                <tr class="hl"><td><strong>Net Contribution Margin 2 (CM2)</strong></td><td>₹241 (16.1%)</td><td>₹1,030 (46.8% = 4.27x)</td><td><strong>+₹789 extra net cash profit per order</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" style="padding:7px 12px;">
+            <div class="ctitle">Transparency: Verified Ground Truth vs. Modelled Case Assumptions <span class="badge">Audit Clean</span></div>
+            <table class="tbl">
+              <tbody>
+                <tr><td><strong>Verified Public Facts:</strong> FY24 ₹240 Cr &rarr; FY26 ₹835 Cr; $40M Series B; 142 brand stores; Bain ~16–17% Quick-Commerce e-retail share; Lenskart Virtual Try-On cuts returns ~20%&rarr;12%.</td>
+                <td><strong>Case Assumptions:</strong> 15.0% starting order share (4,500 direct vs 25,500 partner orders/month); ₹30 Crore cap; ₹2,200 direct Average Order Value; &lt;2.5% post-trial returns.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="card dark" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="card dark" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
           <div>
-            <div class="ctitle">Why Blinkit, Zepto &amp; Generic AI Clones Cannot Copy This <span class="badge amber">Structural Moat</span></div>
-            <table class="tbl" style="color:#E2E8F0; margin-top:6px;">
-              <thead><tr><th>Dimension</th><th>Blinkit / Zepto</th><th>Snitch Now 2.0</th></tr></thead>
+            <div class="ctitle">Why Quick-Commerce &amp; Generic AI Clones Cannot Replicate This <span class="badge amber">Structural Moat</span></div>
+            <table class="tbl" style="color:#E2E8F0; margin-top:4px;">
+              <thead><tr><th>Competitive Dimension</th><th>Blinkit / Zepto / Generic Grid</th><th>Snitch Now 2.0 Direct Channel</th></tr></thead>
               <tbody>
-                <tr><td style="color:#CBD5E1; background:transparent;">Assortment (&le;4 km)</td><td style="color:#F87171; background:transparent;">15–40 basics</td><td style="color:#34D399; background:transparent; font-weight:700;">1,200–1,500+ SKUs</td></tr>
-                <tr><td style="color:#CBD5E1; background:transparent;">Drop Exclusivity</td><td style="color:#F87171; background:transparent;">+14-day lag</td><td style="color:#34D399; background:transparent; font-weight:700;">Day-0 Thu 6 PM Drops</td></tr>
-                <tr><td style="color:#CBD5E1; background:transparent;">Group Coordination</td><td style="color:#F87171; background:transparent;">Single-player cart</td><td style="color:#34D399; background:transparent; font-weight:700;">Squad Rooms + Split UPI</td></tr>
-                <tr><td style="color:#CBD5E1; background:transparent;">Look &amp; Fit Certainty</td><td style="color:#F87171; background:transparent;">Zero trial (2m rider)</td><td style="color:#34D399; background:transparent; font-weight:700;">VTON + 7m Try-2-Fit</td></tr>
-                <tr><td style="color:#CBD5E1; background:transparent;">Net CM2 / Order</td><td style="color:#F87171; background:transparent;">₹241 (16.1%)</td><td style="color:#34D399; background:transparent; font-weight:700;">₹1,030 (46.8% = 4.27x)</td></tr>
+                <tr><td style="color:#CBD5E1; background:transparent;">Assortment Within 4 km</td><td style="color:#F87171; background:transparent;">15–40 safe basics</td><td style="color:#34D399; background:transparent; font-weight:700;">1,200–1,500+ full-size styles</td></tr>
+                <tr><td style="color:#CBD5E1; background:transparent;">Merchandising Drop Timing</td><td style="color:#F87171; background:transparent;">+14 days delayed</td><td style="color:#34D399; background:transparent; font-weight:700;">Day-0 Thursday 6 PM Exclusive</td></tr>
+                <tr><td style="color:#CBD5E1; background:transparent;">Social Group Buying</td><td style="color:#F87171; background:transparent;">Single-person cart only</td><td style="color:#34D399; background:transparent; font-weight:700;">Squad Rooms + Split UPI</td></tr>
+                <tr><td style="color:#CBD5E1; background:transparent;">Look &amp; Fit Assurance</td><td style="color:#F87171; background:transparent;">Zero trial (2-min drop)</td><td style="color:#34D399; background:transparent; font-weight:700;">Virtual Try-On + 7-Min Trial</td></tr>
+                <tr><td style="color:#CBD5E1; background:transparent;">First-Party Data Owned</td><td style="color:#F87171; background:transparent;">0% customer identity</td><td style="color:#34D399; background:transparent; font-weight:700;">90,000+ Fit Vault size profiles</td></tr>
+                <tr><td style="color:#CBD5E1; background:transparent;">Net Profit per Order</td><td style="color:#F87171; background:transparent;">₹241 (16.1%)</td><td style="color:#34D399; background:transparent; font-weight:700;">₹1,030 (46.8% = 4.27x)</td></tr>
               </tbody>
             </table>
           </div>
-          <div style="background:#1E293B; border-radius:7px; padding:10px 12px; border:1px solid #334155;">
-            <div style="font-size:10px; font-weight:800; color:#34D399; margin-bottom:3px;">THE 10-MIN GROCERY RIDER CONSTRAINT</div>
-            <p class="body">A 10-minute multi-drop grocery rider carrying milk and ice cream cannot wait 7 minutes at a doorstep or haul rejected sizes back to an EBO rack within 120 minutes. Snitch's 60-minute EBO network can.</p>
+
+          <div style="background:rgba(16,185,129,0.12); border:1px solid #10B981; border-radius:7px; padding:8px 11px;">
+            <div style="font-size:9.3px; font-weight:800; color:#6EE7B7; margin-bottom:2px;">SPLIT-CATALOG MERCHANDISING RULE (ZERO CANNIBALISATION)</div>
+            <p class="body" style="font-size:9.7px;">
+              <strong>Partner Channels (60–80 SKUs):</strong> Everyday ₹499–₹999 essentials capture impulse convenience visits. <strong>Snitch Now 2.0 (1,200–1,500+ SKUs):</strong> Premium ₹1,800–₹3,000+ partywear, overshirts, cargos &amp; Day-0 weekly drops build direct habit.
+            </p>
+          </div>
+
+          <div style="background:#1E293B; border-radius:8px; padding:9px 11px; border:1px solid #334155;">
+            <div style="font-size:9.3px; font-weight:800; color:#FDE68A; margin-bottom:3px;">OPERATIONAL PROOF: THE 10-MINUTE GROCERY RIDER CONSTRAINT</div>
+            <p class="body" style="font-size:9.7px;">
+              A 10-minute grocery rider carrying milk and ice cream across multiple stops <strong>cannot wait 7 minutes</strong> at a doorstep or return rejected trousers to a brand store within 120 minutes. Dedicated fashion riders dispatched from Snitch's own 40 brand stores can.
+            </p>
           </div>
         </div>
       </div>
@@ -583,195 +611,272 @@ def build_slides() -> str:
     </section>
     """
 
-    # SLIDE 3: PRODUCT & AI DIFFERENTIATION (BUILT IN MVP)
+    # SLIDE 3: MARKETING, DEMAND ENGINE, SALES FUNNEL & COHERENT AI PRODUCT (BALANCED, ZERO EMPTY VOIDS)
     s3 = f"""
     <section class="slide">
       <div class="hdr">
         <div>
-          <div class="eyebrow">03 | Product &amp; AI Differentiation (Built &amp; Running in MVP)</div>
-          <div class="h1">One Coherent Style Engine: Squad Rooms + Grounded AI Stylist + Snitch Mirror VTON</div>
-          <div class="sub">Not a decorative chatbot — every AI component directly drives complete-outfit AOV (₹2,200), organic viral acquisition, and &lt;2.5% returns.</div>
+          <div class="eyebrow">03 | Marketing, Organic Acquisition, Sales Conversion &amp; Coherent Product Experience</div>
+          <div class="h1">Driving Direct Demand Without Deep Discounts: Squad Rooms + AI Stylist + Virtual Try-On</div>
+          <div class="sub">Integrated 30-day customer lifecycle converting ~₹20 QR scans into ₹2,200 complete-outfit sales and 25-second monthly repeat orders.</div>
         </div>
-        <span class="pill indigo">Full-Stack Working Prototype</span>
+        <span class="pill indigo">Full Journey Working in Prototype</span>
       </div>
 
-      <div class="grid g3" style="margin-bottom:12px;">
+      <div class="grid g3" style="margin-bottom:9px;">
         <div class="card">
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:7px;">
-            <img src="{look_fs}" alt="Squad Room Look" style="width:52px; height:52px; object-fit:cover; border-radius:6px;"/>
+          <div style="display:flex; gap:9px; align-items:center; margin-bottom:5px;">
+            <img src="{look_fs}" alt="Squad Room Group Look" style="width:46px; height:46px; object-fit:cover; border-radius:6px;"/>
             <div>
-              <span class="badge indigo">DIFFERENTIATOR A</span>
-              <div style="font-size:13px; font-weight:800;">Snitch Squad Rooms</div>
+              <span class="badge indigo">MARKETING + VIRAL SALES</span>
+              <div style="font-size:12.2px; font-weight:800;">Snitch Squad Rooms</div>
             </div>
           </div>
           <ul class="clean">
-            <li><strong>Social Occasion Trigger:</strong> Host opens room for college fests, farewells, birthdays or trips; shares WhatsApp link (<span class="mono">?squad=CODE</span>).</li>
-            <li><strong>Multi-Member AI Solver:</strong> Curates <em>complementary, non-identical</em> outfits per friend's size, color vibe &amp; budget from live EBO stock.</li>
-            <li><strong>Flexible Checkout &amp; Viral CAC:</strong> Individual Split UPI or Host Consolidated pay + synchronized 60m drop (1 host brings 3.5 friends).</li>
+            <li><strong>Organic Event Trigger:</strong> Host creates room for college fest, farewell, birthday or trip and shares link (<span class="mono">?squad=CODE</span>) on WhatsApp.</li>
+            <li><strong>Multi-Friend AI Solver:</strong> Curates <em>complementary, non-identical outfits</em> per member's size, style &amp; budget from live nearby store stock.</li>
+            <li><strong>Viral Acquisition Math:</strong> Individual Split Unified Payments Interface (UPI) or Host Pay + <strong>1 host brings 3.5 friends</strong> at near-zero ad spend.</li>
           </ul>
         </div>
 
         <div class="card">
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:7px;">
-            <img src="{look_om}" alt="AI Stylist Look" style="width:52px; height:52px; object-fit:cover; border-radius:6px;"/>
+          <div style="display:flex; gap:9px; align-items:center; margin-bottom:5px;">
+            <img src="{look_om}" alt="AI Stylist Outfit" style="width:46px; height:46px; object-fit:cover; border-radius:6px;"/>
             <div>
-              <span class="badge emerald">DIFFERENTIATOR B</span>
-              <div style="font-size:13px; font-weight:800;">AI Stylist &amp; Visual Search</div>
+              <span class="badge emerald">MERCHANDISING + BASKET GROWTH</span>
+              <div style="font-size:12.2px; font-weight:800;">Grounded AI Stylist &amp; Search</div>
             </div>
           </div>
           <ul class="clean">
-            <li><strong>Natural-Language + Photo Search:</strong> <em>"Complete farewell outfit under ₹2,500"</em> or photo upload extracts RGB/CLIP style tags &amp; builds full looks.</li>
-            <li><strong>Multi-Turn Memory &amp; Piece Swap:</strong> Refine conversationally (<em>"make it olive"</em>) or swap top/bottom inline while staying &le; budget.</li>
-            <li><strong>Zero Hallucination:</strong> Qdrant hybrid search (1024d text + 512d CLIP + SPLADE) pre-filters <span class="mono">hub&le;4km &amp; qty&ge;2</span> before ranking.</li>
+            <li><strong>Text &amp; Visual Matching:</strong> Understands prompts like <em>"farewell outfit under ₹2,500"</em> or extracts colour palettes from uploaded outfit photos.</li>
+            <li><strong>Conversational Refinement:</strong> Users tweak styling (<em>"make shirt olive"</em>) or swap single pieces inline while keeping total inside budget.</li>
+            <li><strong>Zero Hallucination Rule:</strong> Pre-filters catalogue to live store inventory (&le;4 km, stock &ge;2) before ranking so shoppers never hit stockouts.</li>
           </ul>
         </div>
 
         <div class="card">
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:7px;">
-            <img src="{look_tp}" alt="Snitch Mirror & Trial Pouch" style="width:52px; height:52px; object-fit:cover; border-radius:6px;"/>
+          <div style="display:flex; gap:9px; align-items:center; margin-bottom:5px;">
+            <img src="{look_tp}" alt="Virtual Try-On and Trial Pouch" style="width:46px; height:46px; object-fit:cover; border-radius:6px;"/>
             <div>
-              <span class="badge amber">DIFFERENTIATOR C</span>
-              <div style="font-size:13px; font-weight:800;">Snitch Mirror VTON (Lenskart-Style)</div>
+              <span class="badge amber">CONVERSION + RETURN CONTROL</span>
+              <div style="font-size:12.2px; font-weight:800;">Snitch Mirror Virtual Try-On</div>
             </div>
           </div>
           <ul class="clean">
-            <li><strong>Visual Outfit Simulation:</strong> Upload full-length photo or choose studio model; toggle tucked/untucked, lighting &amp; Look A/B compare.</li>
-            <li><strong>Strict Simulation &ne; Fit Honesty:</strong> Never claims body measurements from 2D photos — physical fit uses <strong>1P Fit Vault + Try-2-Fit</strong>.</li>
-            <li><strong>Licensing &amp; DPDP Rigor:</strong> Uses commercial Vertex/FASHN API (~₹5.10/img, avoiding CC BY-NC-SA weights) + 24h auto-purge &amp; zero training.</li>
+            <li><strong>Lenskart-Style Confidence:</strong> Preview tucked/untucked drape, indoor/evening lighting, and side-by-side Look A vs Look B on user's own photo.</li>
+            <li><strong>Strict Truth Guardrail:</strong> Explicitly clarifies <em>"Visual Preview Only &ne; Body Sizing"</em> — physical fit relies on First-Party Fit Vault + Try-2-Fit.</li>
+            <li><strong>Privacy &amp; Commercial Licensing:</strong> Commercial API (~₹5.10/image) + Digital Personal Data Protection (DPDP) 24-hour photo auto-purge.</li>
           </ul>
         </div>
       </div>
 
-      <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-        {svg_ai_arch_compact()}
-      </div>
+      <div style="margin-bottom:9px;">{svg_lifecycle_arch_s3()}</div>
 
-      <div class="card dark" style="margin-top:10px; padding:8px 14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px;">
-          <span><strong style="color:#34D399;">Tech Stack (GCP asia-south1):</strong> React Native / Web &bull; Kong Gateway &bull; FastAPI + Qdrant + Redis + Kafka CDC &bull; Vertex/FASHN VTON &bull; Razorpay UPI Pre-Auth &bull; Shiprocket Quick</span>
-          <span style="color:#FDE68A; font-weight:700;">Fallback: LLM &gt;180ms &rarr; BM25 + Fit-Twin Rules</span>
+      <div class="grid g3" style="flex:1; gap:10px; align-items:stretch;">
+        <div class="card emerald" style="display:flex; flex-direction:column; justify-content:space-between; padding:9px 12px;">
+          <div>
+            <div class="ctitle">Brand Marketing &amp; Non-Discount Growth <span class="badge emerald">~₹20 Acquisition Cost</span></div>
+            <ul class="clean">
+              <li><strong>In-Bag QR Style Pass:</strong> Physical hangtag in 25,500+ monthly Blinkit/Zepto basics orders converts impulse buyers directly into AI Styling sessions.</li>
+              <li><strong>Thursday 6 PM Drop Club:</strong> 200+ monthly new styles launch exclusively on Snitch Now 14 days ahead of marketplaces — scarcity without discounting.</li>
+              <li><strong>Campus &amp; Creator Seeding:</strong> College fest &amp; fresher-party Squad sponsorships drive organic group rooms across Bengaluru, Mumbai &amp; Delhi campuses.</li>
+            </ul>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #A7F3D0; border-radius:6px; padding:5px 8px; font-size:9.3px; color:#065F46; font-weight:700;">
+            Paid Social Ad Share Drops &lt;15% vs ~40–50% Marketplace Reliance
+          </div>
+        </div>
+
+        <div class="card indigo" style="display:flex; flex-direction:column; justify-content:space-between; padding:9px 12px;">
+          <div>
+            <div class="ctitle">Illustrative 30-Day Customer &amp; Sales Journey <span class="badge indigo">Conversion Funnel</span></div>
+            <ul class="clean">
+              <li><strong>Day 1 (Basics Scan):</strong> Buyer scans Blinkit hangtag QR &rarr; AI Stylist bundles matching cargos + tee &rarr; <strong>₹2,200</strong> Try-2-Fit order in 48 minutes.</li>
+              <li><strong>Day 9 (Social Invite):</strong> Receives WhatsApp link to 4-friend Farewell Squad Room &rarr; locks non-identical sage palette &rarr; <strong>Split UPI checkout</strong>.</li>
+              <li><strong>Day 22 (Repeat Reorder):</strong> Thursday 6 PM Drop Club alert matches saved Fit-Vault size DNA &rarr; <strong>25-second 1-tap reorder</strong> (&ge;32% Day-30 repeat).</li>
+            </ul>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #C7D2FE; border-radius:6px; padding:5px 8px; font-size:9.3px; color:#3730A3; font-weight:700;">
+            Funnel Math: 100 Visitors &rarr; 42 AI/Try-On Sessions &rarr; 18 Orders @ ₹2,200
+          </div>
+        </div>
+
+        <div class="card dark" style="display:flex; flex-direction:column; justify-content:space-between; padding:9px 12px;">
+          <div>
+            <div class="ctitle">Technology Stack &amp; Reliability Safeguards <span class="badge amber">Enterprise Grade</span></div>
+            <ul class="clean">
+              <li><strong>Customer Layer:</strong> React Native Mobile + Responsive Web Storefront + Real-Time Squad Room Synchronisation.</li>
+              <li><strong>Intelligence &amp; Commerce Layer:</strong> Python FastAPI + Hybrid Vector Search (Text &amp; Image Embeddings) + &lt;60s Point-of-Sale Stock Sync.</li>
+              <li><strong>Payments &amp; Logistics Integration:</strong> Razorpay UPI Pre-Authorisation Hold + Shiprocket Quick Multi-Partner Courier Router.</li>
+            </ul>
+          </div>
+          <div style="background:#1E293B; border:1px solid #334155; border-radius:6px; padding:5px 8px; font-size:9.3px; color:#FDE68A; font-weight:700;">
+            Fail-Safe SLA: If AI Latency &gt;180 ms, Auto-Fallback to Instant Fit Rules
+          </div>
         </div>
       </div>
       {footer(3)}
     </section>
     """
 
-    # SLIDE 4: OPERATIONS, INVENTORY & 3-CITY EXECUTION (THE TIE-BREAKER)
+    # SLIDE 4: STORE OPERATIONS, PEOPLE MANAGEMENT, RISK GOVERNANCE & 3-CITY ROLLOUT
     s4 = f"""
     <section class="slide">
       <div class="hdr">
         <div>
-          <div class="eyebrow">04 | Operations, Inventory Management &amp; 3-City Execution (The Real Tie-Breaker)</div>
-          <div class="h1">How 40 EBOs + 6 Micro-Pods Hit &ge;92% 60-Min SLA Without Stockout Chaos</div>
-          <div class="sub">Engineering-backed inventory sync, rider utilization math, fraud controls, monsoon resilience, and 5 pre-scale validation sprints.</div>
+          <div class="eyebrow">04 | Store Operations, Inventory Control, People Management &amp; 3-City Execution (The Tie-Breaker)</div>
+          <div class="h1">Operating 40 Brand Stores + 6 Micro-Pods at &ge;92% 60-Minute Delivery Without Stockouts or Rider Chaos</div>
+          <div class="sub">Store staff incentive alignment, real-time point-of-sale sync, fraud controls, monsoon resilience, and stage-gated management discipline.</div>
         </div>
-        <span class="pill emerald">46 Nodes &bull; &le; 3 Cities &bull; 60-Min SLA</span>
+        <span class="pill emerald">46 Hubs &bull; 3 Cities Max &bull; 60-Minute Promise</span>
       </div>
 
-      <div style="margin-bottom:10px;">{svg_ops_pipeline()}</div>
+      <div style="margin-bottom:9px;">{svg_ops_pipeline()}</div>
 
-      <div class="grid g-11-9" style="gap:14px; flex:1;">
-        <div class="card">
-          <div class="ctitle">Operational &amp; Risk Governance Controls (Management Rigor) <span class="badge emerald">5 Hard Guards</span></div>
-          <table class="tbl">
-            <thead><tr><th>Operational Risk</th><th>Engineered Mitigation &amp; Policy</th></tr></thead>
-            <tbody>
-              <tr><td><strong>1. Walk-In vs. Online Clash</strong></td><td>&lt;60s POS-ERP Kafka CDC sync + <strong>Reserve-1 Rule</strong> (auto-hides SKU if EBO qty &le;1) + 8 AM DC milk-run replenishment.</td></tr>
-              <tr><td><strong>2. Try-2-Fit Abuse / Long Waits</strong></td><td><strong>₹1,499 free floor</strong> (₹49 sub-floor fee), max 3 items, Razorpay UPI mandate hold, hard 7-min timer (<strong>₹30 fee &gt;10m</strong>) &amp; 0-keep blocklist.</td></tr>
-              <tr><td><strong>3. Rider Utilization &amp; Monsoon</strong></td><td>Multi-3PL auto-bid (Shadowfax/Porter/Borzo) + Thu–Sun 5–10 PM retainers; <strong>Rain-Shield shrinks 4 km &rarr; 2.5 km</strong> if ETA &gt;48m.</td></tr>
-              <tr><td><strong>4. Q-Comm QR Partner Friction</strong></td><td>Hangtag framed strictly as <em>"Size Chart, Care &amp; Drop Club"</em> (zero competitor coupons/anti-platform copy); basics 100% stocked.</td></tr>
-              <tr><td><strong>5. Pre-Scale Validation (5 Sprints)</strong></td><td>n=200 intercept, 142-EBO velocity heatmap, 100 live 3PL wait-time trials, Q-Comm policy audit, 2-wk 4-EBO dark-launch A/B gate.</td></tr>
-            </tbody>
-          </table>
+      <div class="grid g-11-9" style="gap:12px; flex:1; align-items:stretch;">
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="ctitle">Operations, People &amp; Risk Governance Controls <span class="badge emerald">6 Management Guards</span></div>
+            <table class="tbl">
+              <thead><tr><th>Operational / Management Risk</th><th>Engineered Policy &amp; Store Control</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Walk-In vs. Online Clash</strong></td><td>&lt;60-second Point-of-Sale inventory sync + <strong>Reserve-1 Rule</strong> (auto-hides last store piece from online app) + 8:00 AM daily milk-run replenishment.</td></tr>
+                <tr><td><strong>2. Store Staff Incentive Clash</strong></td><td>Store pickers earn <strong>+₹25 speed bonus</strong> per 8-min dispatched bag; store managers receive sales attribution credit so online orders never lag walk-ins.</td></tr>
+                <tr><td><strong>3. Doorstep Trial Abuse</strong></td><td>Free Try-2-Fit above <strong>₹1,499</strong> (₹49 fee below), max 3 garments, UPI payment hold on full cart, hard <strong>7-minute timer</strong> (₹30 overrun fee over 10 mins) &amp; blocklist.</td></tr>
+                <tr><td><strong>4. Rider Supply &amp; Monsoon</strong></td><td>Multi-partner auto-bid (Shadowfax, Porter, Borzo) + Thu–Sun 5–10 PM retainers; <strong>Monsoon Shield</strong> shrinks radius 4 km &rarr; 2.5 km when traffic slows.</td></tr>
+                <tr><td><strong>5. Quick-Commerce Friction</strong></td><td>Hangtag strictly offers <em>"Size Guide, Care &amp; Drop Club"</em> (zero competitor coupons or anti-partner messaging); basics stay 100% stocked on partner apps.</td></tr>
+                <tr><td><strong>6. Pre-Scale Validation Gates</strong></td><td>Pre-launch 5 sprints: 200-shopper intercept, 142-store heatmap, 100 live courier wait trials, partner legal audit, and 2-week 4-store silent A/B test.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card emerald" style="padding:8px 11px;">
+            <div class="ctitle" style="margin-bottom:3px;">Service-Level Budget Math (46–52 Min Doorstep Median) <span class="badge emerald">92%+ On-Time Target</span></div>
+            <p class="body" style="color:#064E3B; font-size:9.8px;">
+              <strong>Hard Time Allocation:</strong> Order Validation (<strong>1 min</strong>) + Store Pick &amp; Express Steam (<strong>7 min</strong>) + Rider Store Arrival (<strong>7 min</strong>) + Two-Wheeler Transit within 4 km (<strong>31 min</strong>) = <strong>46 minutes at door</strong> (14-minute buffer inside 60-min promise; fallback switches hub if Store Pick exceeds 9 min).
+            </p>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="ctitle">3-City Concentrated Rollout &amp; Stage-Gates (Hyderabad Deferred to Y2) <span class="badge indigo">&le;3 Cities</span></div>
-          <table class="tbl">
-            <thead><tr><th>Phase &amp; City</th><th>Hub Footprint</th><th>Strategic Rationale &amp; Exit Gate</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Q1 (M1–M3): Bengaluru</strong><br/>40% Vol</td><td>14 EBOs + 2 Pods<br/>(Indiranagar, HSR, Whitefield)</td><td>Snitch HQ &amp; Oct 2025 pilot base; highest Gen Z density. <strong>Gate: 22.1% share, &ge;92% SLA, &lt;3% returns.</strong></td></tr>
-              <tr><td><strong>Q2 (M4–M6): Mumbai MMR</strong><br/>33% Vol</td><td>13 EBOs + 2 Pods<br/>(Bandra, Lower Parel, Powai)</td><td>Highest AOV metro (₹2,200+); 2W beats car gridlock + 100% QR Bridge live. <strong>Gate: 29.9% share.</strong></td></tr>
-              <tr><td><strong>Q3 (M7–M9): Delhi-NCR</strong><br/>27% Vol</td><td>13 EBOs + 2 Pods<br/>(CP, CyberHub, Dwarka)</td><td>DU/IT campus Squad demand + Squad Rooms &amp; VTON GA. <strong>Gate: 36.7% share, 30k+ Fit Vaults.</strong></td></tr>
-              <tr class="hl"><td><strong>Q4 (M10–M12): Peak &amp; Habit</strong></td><td>All 46 Nodes Active</td><td>Festive outerwear + 25s Fit-Vault reorders. <strong>Exit: 42.5% share, 19,950/mo direct orders.</strong></td></tr>
-            </tbody>
-          </table>
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+          <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="ctitle">3-City Phased Rollout &amp; Exit Stage-Gates (Hyderabad Deferred to Year 2) <span class="badge indigo">3 Metros Max</span></div>
+              <table class="tbl">
+                <thead><tr><th>Phase &amp; Metro</th><th>Active Footprint</th><th>Management Rationale &amp; Exit Gate</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Q1 (Months 1–3): Bengaluru</strong><br/>40% Volume</td><td>14 Brand Stores + 2 Pods<br/>(Indiranagar, HSR, Whitefield)</td><td>Snitch headquarters &amp; quick-pilot base; dense tech/college belts. <strong>Gate: 22.1% share, &ge;92% On-Time, &lt;3% returns.</strong></td></tr>
+                  <tr><td><strong>Q2 (Months 4–6): Mumbai MMR</strong><br/>33% Volume</td><td>13 Brand Stores + 2 Pods<br/>(Bandra, Lower Parel, Powai)</td><td>Highest metropolitan Order Value (₹2,200+); two-wheelers beat traffic gridlock. <strong>Gate: 29.9% share, QR Bridge live.</strong></td></tr>
+                  <tr><td><strong>Q3 (Months 7–9): Delhi-NCR</strong><br/>27% Volume</td><td>13 Brand Stores + 2 Pods<br/>(Connaught Place, CyberHub, Dwarka)</td><td>University &amp; IT hub demand scales Squad Rooms &amp; Virtual Try-On. <strong>Gate: 36.7% share, 30,000+ Fit Vaults.</strong></td></tr>
+                  <tr class="hl"><td><strong>Q4 (Months 10–12): Peak &amp; Habit</strong></td><td>All 46 Local Nodes Live</td><td>Festive outerwear bundling + 25-sec Fit-Vault repeats. <strong>Year-1 Exit: 42.5% share (19,950 direct orders/month).</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card dark" style="padding:9px 12px;">
+            <div class="ctitle">Hub Coverage, Reverse Restock &amp; Weekly Merchandising Cadence <span class="badge amber">Zero Dead-Stock</span></div>
+            <ul class="clean">
+              <li><strong>Network Density:</strong> 40 Brand Stores + 6 lean 400 sq ft Micro-Pods cover &ge;95% Gen Z pockets within 4 km without new high-street leases.</li>
+              <li><strong>Closed-Loop Reverse Flow:</strong> Rejected trial items return in &lt;120 minutes, pass &lt;3-min steam check, and re-enter sellable store racks same day.</li>
+              <li><strong>Operating Rhythm:</strong> Thu 6 PM Drop Club launch &rarr; Fri–Sun Squad peak staffing &rarr; Daily 8 AM warehouse van size rebalancing.</li>
+            </ul>
+          </div>
         </div>
       </div>
       {footer(4)}
     </section>
     """
 
-    # SLIDE 5: METRICS, ₹30 CR BUDGET, BUSINESS IMPACT & SUBMISSION LINKS
+    # SLIDE 5: GOVERNANCE METRICS, ₹30 CR BUDGET, IMPACT & FULL REPRODUCIBILITY
     s5 = f"""
     <section class="slide">
       <div class="hdr">
         <div>
-          <div class="eyebrow">05 | Metrics, ₹30 Cr Budget, Business Impact &amp; Live Prototype Links</div>
-          <div class="h1">15.0% &rarr; 42.5% Direct Share, +56.5% Total Fast Orders &amp; ₹15.04 Cr Year-1 CM2</div>
-          <div class="sub">Audited North Star and 'Do No Harm' guardrails, reconciled ₹27.5 Cr active plan (+₹2.5 Cr SLA buffer), and live demo access.</div>
+          <div class="eyebrow">05 | Management Governance Metrics, ₹30 Crore Budget, Financial Impact &amp; Full Reproducibility</div>
+          <div class="h1">15.0% &rarr; 42.5% Direct Order Share, +56.5% Total Fast Orders &amp; ₹15.04 Crore Year-1 Profit</div>
+          <div class="sub">North Star &amp; partner-protection guardrails, reconciled ₹30 Crore budget, and complete evaluator access to GitHub, 12-page deep appendix &amp; localhost app.</div>
         </div>
-        <span class="pill emerald">100% Math &amp; Constraint Compliant</span>
+        <span class="pill emerald">100% Budget &amp; Constraint Audited</span>
       </div>
 
-      <div class="grid g-12-8" style="gap:14px; margin-bottom:10px;">
-        <div class="card" style="padding:9px 13px;">
-          <div class="ctitle">North Star Metric &amp; Guardrail Governance <span class="badge indigo">PS Mandated</span></div>
+      <div class="grid g-12-8" style="gap:12px; margin-bottom:8px;">
+        <div class="card" style="padding:8px 12px;">
+          <div class="ctitle">Management North Star &amp; Partner-Safety Scorecard <span class="badge indigo">Executive Controls</span></div>
           <table class="tbl">
-            <thead><tr><th>Metric Role</th><th>Formula &amp; Measurement</th><th>M0 Baseline</th><th>M12 Target</th></tr></thead>
+            <thead><tr><th>Metric Role</th><th>Definition &amp; Weekly Audit Source</th><th>Month 0 Base</th><th>Month 12 Goal</th></tr></thead>
             <tbody>
               <tr class="hl">
-                <td><strong>Primary North Star:</strong><br/>Snitch Now Order Share</td>
-                <td><span class="mono">Snitch Now / (Snitch Now + Blinkit + Zepto + Instamart)</span><br/>Reconciled weekly via OMS + Q-Comm partner sell-through across 3 metros.</td>
-                <td><strong>15.0%</strong><br/>(4,500/mo)</td>
-                <td><strong>42.5%</strong><br/>(19,950/mo)</td>
+                <td><strong>Primary North Star:</strong><br/>Snitch Now Direct Share</td>
+                <td><span class="mono">Direct Fast Orders &divide; Total Fast Orders Across All Channels</span><br/>Reconciled weekly across Snitch Store Order System + Partner Sell-Through.</td>
+                <td><strong>15.0%</strong><br/>(4,500/month)</td>
+                <td><strong>42.5%</strong><br/>(19,950/month)</td>
               </tr>
               <tr>
-                <td><strong>Primary Guardrail:</strong><br/>Total Fast Orders &amp; Q-Comm</td>
-                <td>Ensures zero cannibalization &amp; active Q-Comm partnership (+5.9% partner growth).</td>
-                <td>30,000/mo<br/>(25.5k Q-Comm)</td>
-                <td><strong>46,950/mo (+56.5%)</strong><br/>(27.0k Q-Comm)</td>
+                <td><strong>Partner Guardrail:</strong><br/>Total &amp; Partner Fast Volume</td>
+                <td>Guarantees zero channel sabotage — Quick-Commerce basics volume stays growing (+5.9%) while direct occasions expand total orders.</td>
+                <td>30,000/month<br/>(25,500 Partner)</td>
+                <td><strong>46,950/mo (+56.5%)</strong><br/>(27,000 Partner)</td>
               </tr>
               <tr>
-                <td><strong>Ops &amp; Margin Guardrails:</strong></td>
-                <td>Net CM2 &ge;44% | Promo Discount &lt;5% | On-Time 60m SLA &ge;92% | Returns &le;3.5%.</td>
-                <td>16.1% Q-Comm</td>
-                <td><strong>46.8% CM2 | &lt;2.5% Ret.</strong></td>
+                <td><strong>Profit, Price &amp; SLA Guards:</strong></td>
+                <td>Net Contribution Profit &ge;44% &bull; Discount Cap &lt;5% &bull; 60-Min On-Time &ge;92% &bull; Returns &le;3.5%.</td>
+                <td>16.1% Partner Net</td>
+                <td><strong>46.8% Net | &lt;2.5% Returns</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="grid g2" style="gap:9px;">
-          <div class="card emerald" style="padding:9px 12px;">
-            <div style="font-size:9.5px; font-weight:800; color:#065F46;">Y1 DIRECT VOLUME &amp; GMV</div>
-            <div style="font-size:21px; font-weight:900; color:#065F46;">146,000</div>
-            <div style="font-size:10px; color:#064E3B;">₹32.12 Cr GMV (@ ₹2,200 AOV)</div>
+        <div class="grid g2" style="gap:8px;">
+          <div class="card emerald" style="padding:8px 11px;">
+            <div style="font-size:8.9px; font-weight:800; color:#065F46;">YEAR-1 DIRECT ORDERS &amp; SALES</div>
+            <div style="font-size:19.5px; font-weight:900; color:#065F46;">146,000 Orders</div>
+            <div style="font-size:9.3px; color:#064E3B;">₹32.12 Crore Gross Merchandise Value</div>
           </div>
-          <div class="card indigo" style="padding:9px 12px;">
-            <div style="font-size:9.5px; font-weight:800; color:#3730A3;">M12 EXIT RUN-RATE</div>
-            <div style="font-size:21px; font-weight:900; color:#3730A3;">₹52.67 Cr</div>
-            <div style="font-size:10px; color:#312E81;">ARR | ₹2.05 Cr/mo Net CM2</div>
+          <div class="card indigo" style="padding:8px 11px;">
+            <div style="font-size:8.9px; font-weight:800; color:#3730A3;">MONTH 12 ANNUAL RUN-RATE</div>
+            <div style="font-size:19.5px; font-weight:900; color:#3730A3;">₹52.67 Crore</div>
+            <div style="font-size:9.3px; color:#312E81;">₹2.05 Crore/month Exit Net Profit</div>
           </div>
-          <div class="card" style="padding:9px 12px;">
-            <div style="font-size:9.5px; font-weight:800; color:#475569;">Y1 CHANNEL CM2</div>
-            <div style="font-size:21px; font-weight:900; color:#0F172A;">₹15.04 Cr</div>
-            <div style="font-size:10px; color:#475569;">+₹7.39 Cr incremental vs Q-Comm</div>
+          <div class="card" style="padding:8px 11px;">
+            <div style="font-size:8.9px; font-weight:800; color:#475569;">YEAR-1 CONTRIBUTION PROFIT</div>
+            <div style="font-size:19.5px; font-weight:900; color:#0F172A;">₹15.04 Crore</div>
+            <div style="font-size:9.3px; color:#475569;">+₹7.39 Cr incremental vs Quick-Commerce</div>
           </div>
-          <div class="card" style="padding:9px 12px;">
-            <div style="font-size:9.5px; font-weight:800; color:#475569;">PAYBACK &amp; 1P DATA</div>
-            <div style="font-size:21px; font-weight:900; color:#0F172A;">~18.1 Mos</div>
-            <div style="font-size:10px; color:#475569;">~90k+ Gen Z Fit-Vault profiles</div>
+          <div class="card" style="padding:8px 11px;">
+            <div style="font-size:8.9px; font-weight:800; color:#475569;">CAPITAL PAYBACK &amp; DATA</div>
+            <div style="font-size:19.5px; font-weight:900; color:#0F172A;">~18.1 Months</div>
+            <div style="font-size:9.3px; color:#475569;">90,000+ First-Party Fit-Vault Profiles</div>
           </div>
         </div>
       </div>
 
       <div style="margin-bottom:8px;">{svg_slide5_charts()}</div>
 
-      <div class="card dark" style="padding:8px 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px;">
-          <span><strong style="color:#34D399;">Interactive Prototype &amp; Full Documentation:</strong> <a class="lnk" href="{GITHUB_URL}" style="color:#6EE7B7;">{GITHUB_URL}</a></span>
-          <span style="color:#CBD5E1;">Includes: <strong>5-Slide Deck</strong> + <strong>12-Page Deep Technical PDF</strong> + <strong>Full-Stack Localhost MVP</strong> (<span class="mono">python3 mvp/server.py</span>)</span>
+      <!-- Compact, Rich 3-Column Evaluator Walkthrough Strip -->
+      <div class="card dark" style="padding:9px 14px; flex:1; display:flex; align-items:center;">
+        <div class="grid g3" style="width:100%; gap:14px; align-items:start;">
+          <div>
+            <div style="font-size:9.3px; font-weight:800; color:#34D399; margin-bottom:2px;">1. GITHUB REPOSITORY &amp; DOCUMENTATION</div>
+            <p style="font-size:9.3px; color:#E2E8F0; line-height:1.35;">
+              <a class="lnk" href="{GITHUB_URL}">{GITHUB_URL}</a><br/>
+              Contains 5-Slide Deck (<span class="mono">submission_5_slides/</span>), 12-Page Deep Technical PDF (<span class="mono">proposal_12_page/</span>), and Research Audit (<span class="mono">RESEARCH_AND_FACT_AUDIT.md</span>).
+            </p>
+          </div>
+          <div>
+            <div style="font-size:9.3px; font-weight:800; color:#FDE68A; margin-bottom:2px;">2. ONE-COMMAND LOCALHOST SETUP (PYTHON 3.9+)</div>
+            <p style="font-size:9.3px; color:#E2E8F0; line-height:1.35;">
+              <span class="mono" style="color:#FDE68A;">git clone {GITHUB_URL}.git &amp;&amp; cd Snitch-MDI &amp;&amp; python3 mvp/server.py</span><br/>
+              Open <strong>http://localhost:8080</strong> &bull; Verify with <span class="mono">python3 mvp/test_mvp.py</span> (7/7 pass; optional <span class="mono">pip install pillow</span>).
+            </p>
+          </div>
+          <div>
+            <div style="font-size:9.3px; font-weight:800; color:#A5B4FC; margin-bottom:2px;">3. FIVE LIVE JOURNEYS EVALUATORS CAN TEST</div>
+            <p style="font-size:9.3px; color:#E2E8F0; line-height:1.35;">
+              (1) Shop &amp; AI Stylist + Visual Colour Match &bull; (2) <span class="mono">?squad=CODE</span> Multi-Friend Group Room &amp; Split UPI &bull; (3) Real-Photo Virtual Try-On &bull; (4) Reserve-1, Rain-Shield &amp; QR Scan &bull; (5) Live Profit &amp; Share Telemetry.
+            </p>
+          </div>
         </div>
       </div>
       {footer(5)}
@@ -787,7 +892,7 @@ def main() -> None:
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <title>Snitch Now 2.0 — 5-Slide Competition Submission</title>
+  <title>Snitch Now 2.0 — 5-Slide Case Competition Deck</title>
   <style>{CSS}</style>
 </head>
 <body>
