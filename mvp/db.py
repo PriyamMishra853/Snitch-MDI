@@ -137,6 +137,13 @@ def init_db(reset: bool = False) -> None:
             payload_json TEXT NOT NULL,
             created_at INTEGER NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS stylist_sessions (
+            session_id TEXT PRIMARY KEY,
+            turns_json TEXT NOT NULL,
+            merged_intent_json TEXT NOT NULL,
+            updated_at INTEGER NOT NULL
+        );
         """
     )
 

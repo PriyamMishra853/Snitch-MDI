@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
-from ai_engine import query_stylist, solve_squad_outfits
+from ai_engine import query_stylist, solve_squad_outfits, swap_outfit_piece
 from db import get_conn, init_db
 from vton_service import HAS_PIL, purge_vton_photos, run_vton_preview
 
@@ -142,7 +142,7 @@ class SnitchHandler(BaseHTTPRequestHandler):
             conn = get_conn()
             prof = conn.execute("SELECT * FROM fit_vault_profiles WHERE user_id = 'aarav'").fetchone()
             vtons = conn.execute(
-                "SELECT session_id, source_label, top_sku, bottom_sku, outerwear_sku, ttl_expires_at, purged, created_at FROM vton_sessions WHERE user_id = 'aarav' ORDER BY created_at DESC LIMIT 5"
+                "SELECT session_id, source_label, top_sku, bottom_sku, outerwear_sku, preview_data_url, ttl_expires_at, purged, created_at FROM vton_sessions WHERE user_id = 'aarav' AND purged = 0 ORDER BY created_at DESC LIMIT 6"
             ).fetchall()
             conn.close()
             p = dict(prof) if prof else {}
@@ -204,11 +204,32 @@ class SnitchHandler(BaseHTTPRequestHandler):
                 hub_id=body.get("hub_id", "BLR-IND-04"),
                 user_id=body.get("user_id", "aarav"),
                 visual_preset=body.get("visual_preset"),
+                image_b64=body.get("image_b64"),
                 top_size=body.get("top_size"),
                 bottom_size=body.get("bottom_size"),
                 reserve_one_enabled=body.get("reserve_one", True),
+                session_id=body.get("session_id", "default"),
+                reset_session=bool(body.get("reset_session", False)),
             )
             return self._send_json(res)
+
+        if path == "/api/stylist/swap-piece":
+            res = swap_outfit_piece(
+                hub_id=body.get("hub_id", "BLR-IND-04"),
+                slot=body.get("slot", "top"),
+                current_top_sku=body.get("top_sku", ""),
+                current_bottom_sku=body.get("bottom_sku", ""),
+                budget_max=int(body.get("budget_max", 3200)),
+                reserve_one_enabled=bool(body.get("reserve_one", True)),
+            )
+            return self._send_json(res)
+
+        if path == "/api/stylist/reset":
+            conn = get_conn()
+            conn.execute("DELETE FROM stylist_sessions WHERE session_id = ?", (body.get("session_id", "default"),))
+            conn.commit()
+            conn.close()
+            return self._send_json({"reset": True})
 
         if path == "/api/vton/preview":
             try:
@@ -220,6 +241,9 @@ class SnitchHandler(BaseHTTPRequestHandler):
                     outerwear_sku=body.get("outerwear_sku"),
                     user_photo_b64=body.get("user_photo_b64"),
                     sample_label=body.get("sample_label", "Studio Model — Athletic Fit (5'10\")"),
+                    fit_style=body.get("fit_style", "untucked"),
+                    scale_pct=int(body.get("scale_pct", 100)),
+                    lighting_mood=body.get("lighting_mood", "studio"),
                 )
                 return self._send_json(res)
             except PermissionError as e:
@@ -322,6 +346,26 @@ class SnitchHandler(BaseHTTPRequestHandler):
             code = m_swap.group(1).upper()
             member_name = body.get("member_name", "")
             return self._swap_squad_member(code, member_name)
+
+        m_member = re.match(r"^/api/squads/([A-Za-z0-9_-]+)/member$", path)
+        if m_member:
+            code = m_member.group(1).upper()
+            member_name = body.get("member_name", "")
+            conn = get_conn()
+            if "pay_mode" in body:
+                conn.execute("UPDATE squad_members SET pay_mode = ? WHERE room_code = ? AND member_name = ?", (body["pay_mode"], code, member_name))
+            if "budget_max" in body:
+                conn.execute("UPDATE squad_members SET budget_max = ? WHERE room_code = ? AND member_name = ?", (int(body["budget_max"]), code, member_name))
+            conn.commit()
+            conn.close()
+            if "budget_max" in body:
+                solve_squad_outfits(code)
+            return self._send_json(self._get_squad_detail(code))
+
+        m_render = re.match(r"^/api/squads/([A-Za-z0-9_-]+)/render-previews$", path)
+        if m_render:
+            code = m_render.group(1).upper()
+            return self._render_squad_previews(code)
 
         if path == "/api/orders/checkout":
             return self._checkout_solo(body)
@@ -457,6 +501,34 @@ class SnitchHandler(BaseHTTPRequestHandler):
             conn.commit()
         conn.close()
         self._send_json(self._get_squad_detail(code))
+
+    def _render_squad_previews(self, code: str) -> None:
+        detail = self._get_squad_detail(code)
+        if "error" in detail:
+            return self._send_json(detail, 404)
+        previews = []
+        for idx, m in enumerate(detail["members"]):
+            ao = m.get("assigned_outfit")
+            if not ao or not ao.get("top") or not ao.get("bottom"):
+                continue
+            model_lbl = "Studio Model — Athletic Fit (5'10\")" if idx % 2 == 0 else "Studio Model — Medium Build (5'9\")"
+            v = run_vton_preview(
+                user_id="aarav",
+                dpdp_consent=True,
+                top_sku=ao["top"]["sku_id"] if ao["top"]["category"] == "top" else None,
+                bottom_sku=ao["bottom"]["sku_id"],
+                outerwear_sku=ao["top"]["sku_id"] if ao["top"]["category"] == "outerwear" else None,
+                sample_label=model_lbl,
+                lighting_mood="evening" if detail["room"]["occasion"] in ("farewell", "party") else "resort",
+            )
+            previews.append({
+                "member_name": m["member_name"],
+                "total": ao["total"],
+                "top_name": ao["top"]["name"],
+                "bottom_name": ao["bottom"]["name"],
+                "preview_data_url": v["preview_data_url"],
+            })
+        self._send_json({"room_code": code, "previews": previews})
 
     def _checkout_solo(self, body: Dict[str, Any]) -> None:
         hub_id = body.get("hub_id", "BLR-IND-04")

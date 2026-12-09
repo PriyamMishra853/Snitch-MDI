@@ -46,13 +46,43 @@ def run_tests():
         st, cat_on = _req(base, "/api/catalog?hub_id=BLR-IND-04&reserve_one=1")
         assert st == 200 and len(cat_on["hidden_by_reserve_one"]) >= 1
 
-        # 3. AI Fashion Stylist complete outfit under ₹2,500
+        # 3. AI Fashion Stylist multi-turn + visual search + piece swap
         st, sty = _req(base, "/api/stylist/query", "POST", {
             "query": "I need a complete outfit for a college farewell under ₹2,500",
             "hub_id": "BLR-IND-04",
+            "session_id": "test-sess",
+            "reset_session": True,
         })
         assert st == 200 and len(sty["outfits"]) >= 1
         assert sty["outfits"][0]["total_price"] <= 2500
+        # Multi-turn refinement
+        st, sty2 = _req(base, "/api/stylist/query", "POST", {
+            "query": "make it olive",
+            "hub_id": "BLR-IND-04",
+            "session_id": "test-sess",
+        })
+        assert st == 200 and len(sty2["turns"]) == 4 and sty2["intent"]["occasion"] == "farewell"
+        # Swap piece
+        lk = sty2["outfits"][0]
+        st, sw = _req(base, "/api/stylist/swap-piece", "POST", {
+            "hub_id": "BLR-IND-04",
+            "slot": "top",
+            "top_sku": lk["top"]["sku_id"],
+            "bottom_sku": lk["bottom"]["sku_id"],
+            "budget_max": 2600,
+        })
+        assert st == 200 and sw["top"]["sku_id"] != lk["top"]["sku_id"]
+        # Real PIL image analysis
+        import base64
+        with open(os.path.join(os.path.dirname(__file__), "static", "assets", "SN-LN-405.jpg"), "rb") as f:
+            b64 = "data:image/jpeg;base64," + base64.b64encode(f.read()).decode("ascii")
+        st, vis = _req(base, "/api/stylist/query", "POST", {
+            "query": "Match an outfit to my photo",
+            "hub_id": "BLR-IND-04",
+            "image_b64": b64,
+            "session_id": "vis-sess",
+        })
+        assert st == 200 and vis["image_analysis"] is not None and len(vis["image_analysis"]["swatches"]) >= 1
 
         # 4. Squad Rooms create + join + solve + checkout
         st, sq = _req(base, "/api/squads", "POST", {
@@ -79,14 +109,21 @@ def run_tests():
         assert st == 200 and any(m["member_name"] == "Kabir" and m["votes"] == 2 for m in sq_v["members"])
         st, sq_sw = _req(base, f"/api/squads/{code}/swap", "POST", {"member_name": "Kabir"})
         assert st == 200
+        st, sq_mem = _req(base, f"/api/squads/{code}/member", "POST", {"member_name": "Kabir", "pay_mode": "host_consolidated"})
+        assert st == 200 and any(m["member_name"] == "Kabir" and m["pay_mode"] == "host_consolidated" for m in sq_mem["members"])
+        st, sq_pv = _req(base, f"/api/squads/{code}/render-previews", "POST", {})
+        assert st == 200 and len(sq_pv["previews"]) == 2
         st, sq_out = _req(base, f"/api/squads/{code}/checkout", "POST", {})
         assert st == 201 and sq_out["members_count"] == 2
 
         # 5. VTON DPDP Consent check + Render + 1-Tap Purge
         st, err = _req(base, "/api/vton/preview", "POST", {"dpdp_consent": False, "top_sku": "SN-LN-402", "bottom_sku": "SN-KR-118"})
         assert st == 403
-        st, vt = _req(base, "/api/vton/preview", "POST", {"dpdp_consent": True, "top_sku": "SN-LN-402", "bottom_sku": "SN-KR-118"})
-        assert st == 200 and vt["privacy"]["dpdp_compliant"] is True
+        st, vt = _req(base, "/api/vton/preview", "POST", {
+            "dpdp_consent": True, "top_sku": "SN-LN-402", "bottom_sku": "SN-KR-118",
+            "fit_style": "tucked", "scale_pct": 96, "lighting_mood": "evening"
+        })
+        assert st == 200 and vt["privacy"]["dpdp_compliant"] is True and vt["fit_style"] == "tucked"
         st, pg = _req(base, "/api/vton/purge", "DELETE")
         assert st == 200 and pg["purged"] is True
 

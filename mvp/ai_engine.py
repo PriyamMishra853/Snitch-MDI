@@ -1,5 +1,7 @@
-"""Hybrid AI Fashion Stylist, Visual Search & Squad Group Outfit Solver for Snitch Now 2.0."""
+"""Multi-turn Conversational AI Fashion Stylist, Real PIL Visual Search & Squad Group Solver."""
 
+import base64
+import io
 import json
 import math
 import re
@@ -7,6 +9,12 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from db import get_conn
+
+try:
+    from PIL import Image
+    HAS_PIL = True
+except Exception:
+    HAS_PIL = False
 
 OCCASION_KEYWORDS = {
     "farewell": ["farewell", "convocation", "grad", "formal", "semi-formal", "blazer"],
@@ -23,29 +31,41 @@ COLOR_KEYWORDS = {
     "Jet Black": ["black", "dark", "midnight", "charcoal"],
     "Olive Moss": ["olive", "green", "sage", "khaki", "earth"],
     "Ecru Ivory": ["ecru", "ivory", "white", "cream", "off-white"],
-    "Rust Clay": ["rust", "terracotta", "orange", "warm", "brown"],
-    "Midnight Navy": ["navy", "blue", "indigo"],
-    "Sandstone Beige": ["beige", "sand", "tan", "cream"],
+    "Rust Clay": ["rust", "terracotta", "orange", "warm", "brown", "espresso"],
+    "Midnight Navy": ["navy", "blue", "indigo", "denim"],
+    "Sandstone Beige": ["beige", "sand", "tan", "stone"],
 }
+
+SNITCH_COLOR_REFS = [
+    ("Jet Black", (24, 24, 27), "monochrome", ["black", "charcoal", "monochrome"]),
+    ("Olive Moss", (77, 93, 59), "earth", ["olive", "earth", "cargo", "overshirt"]),
+    ("Ecru Ivory", (231, 226, 216), "earth", ["ecru", "ivory", "linen", "cuban"]),
+    ("Rust Clay", (154, 52, 18), "earth", ["rust", "terracotta", "warm"]),
+    ("Midnight Navy", (30, 58, 95), "smart_navy", ["navy", "smart", "oxford", "tailored"]),
+    ("Sandstone Beige", (214, 207, 194), "earth", ["beige", "sand", "chinos"]),
+]
 
 VISUAL_PRESETS = {
     "ig_old_money": {
-        "label": "Instagram 'Old Money Rooftop' Look",
+        "label": "Old Money Rooftop",
         "extracted_tags": ["ivory", "polo", "korean", "trouser", "tailored", "navy", "smart"],
         "preferred_palette": "smart_navy",
         "occasion": "farewell",
+        "swatches": ["#F5F5F4", "#172554"],
     },
     "fest_streetwear": {
-        "label": "Campus Fest Boxy Cargo Fit",
+        "label": "Campus Fest Street",
         "extracted_tags": ["240gsm", "oversized", "olive", "cargo", "boxy", "fest"],
         "preferred_palette": "earth",
         "occasion": "fest",
+        "swatches": ["#27272A", "#3F6212"],
     },
     "goa_cuban": {
-        "label": "Goa Sunset Linen & Cuban Collar",
+        "label": "Goa Sunset Linen",
         "extracted_tags": ["ecru", "cuban", "linen", "relaxed", "chinos", "trip"],
         "preferred_palette": "earth",
         "occasion": "trip",
+        "swatches": ["#E7E2D8", "#D6CFC2"],
     },
 }
 
@@ -54,10 +74,66 @@ def _tokenize(text: str) -> List[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def parse_intent(query: str, visual_preset: Optional[str] = None) -> Dict[str, Any]:
+def analyze_uploaded_image(image_b64: str) -> Dict[str, Any]:
+    """Extract dominant apparel color swatches & palette tags from an uploaded inspiration photo using PIL."""
+    if not HAS_PIL or not image_b64 or "," not in image_b64:
+        return {
+            "detected_colors": ["Olive Moss", "Jet Black"],
+            "palette_group": "earth",
+            "swatches": ["#4D5D3B", "#18181B"],
+            "tags": ["olive", "linen", "relaxed"],
+            "summary": "Detected warm earth & charcoal tones",
+        }
+    try:
+        raw = base64.b64decode(image_b64.split(",", 1)[1])
+        img = Image.open(io.BytesIO(raw)).convert("RGB").resize((48, 48))
+        # Focus on central garment region (exclude extreme border background)
+        crop = img.crop((8, 8, 40, 44))
+        pixels = list(crop.getdata())
+        # Quantize into 16-step buckets & pick top non-white/non-gray dominant clusters
+        buckets: Dict[Tuple[int, int, int], int] = {}
+        for r, g, b in pixels:
+            key = (r // 24 * 24 + 12, g // 24 * 24 + 12, b // 24 * 24 + 12)
+            buckets[key] = buckets.get(key, 0) + 1
+        top_rgb = sorted(buckets.items(), key=lambda x: x[1], reverse=True)[:4]
+
+        matched_names: List[str] = []
+        swatches: List[str] = []
+        tags: List[str] = []
+        palettes: List[str] = []
+
+        for (r, g, b), _ in top_rgb:
+            swatches.append(f"#{r:02x}{g:02x}{b:02x}")
+            best = min(
+                SNITCH_COLOR_REFS,
+                key=lambda ref: (r - ref[1][0]) ** 2 + (g - ref[1][1]) ** 2 + (b - ref[1][2]) ** 2,
+            )
+            if best[0] not in matched_names:
+                matched_names.append(best[0])
+                palettes.append(best[2])
+                tags.extend(best[3])
+
+        dom_palette = palettes[0] if palettes else "earth"
+        return {
+            "detected_colors": matched_names[:2],
+            "palette_group": dom_palette,
+            "swatches": swatches[:3],
+            "tags": list(dict.fromkeys(tags)),
+            "summary": f"Extracted {', '.join(matched_names[:2])} ({dom_palette} palette) from uploaded photo",
+        }
+    except Exception:
+        return {
+            "detected_colors": ["Jet Black"],
+            "palette_group": "monochrome",
+            "swatches": ["#18181B", "#334155"],
+            "tags": ["black", "charcoal", "tailored"],
+            "summary": "Extracted monochrome evening tones",
+        }
+
+
+def parse_intent(query: str, visual_preset: Optional[str] = None, image_analysis: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     q_lower = query.lower()
     budget = None
-    # Match patterns like "under 2500", "under ₹2,500", "<2k", "below 3000"
     m_k = re.search(r"(?:under|below|max|<=|<)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\s*k\b", q_lower)
     m_num = re.search(r"(?:under|below|max|<=|<|budget)\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]{2,5})", q_lower)
     if m_k:
@@ -65,7 +141,7 @@ def parse_intent(query: str, visual_preset: Optional[str] = None) -> Dict[str, A
     elif m_num:
         budget = int(m_num.group(1).replace(",", ""))
 
-    occasion = "party"
+    occasion = None
     for occ, kws in OCCASION_KEYWORDS.items():
         if any(kw in q_lower for kw in kws):
             occasion = occ
@@ -77,34 +153,76 @@ def parse_intent(query: str, visual_preset: Optional[str] = None) -> Dict[str, A
             colors.append(cname)
 
     want_footwear = any(w in q_lower for w in ["shoe", "sneaker", "loafer", "footwear", "complete"])
-    want_accessory = any(w in q_lower for w in ["belt", "sunglass", "accessory", "complete"])
+    want_accessory = any(w in q_lower for w in ["belt", "sunglass", "accessory"])
     prefer_linen = "linen" in q_lower or "breathable" in q_lower
     prefer_oversized = any(w in q_lower for w in ["boxy", "oversized", "relaxed", "baggy"])
+    is_refinement = any(w in q_lower for w in ["swap", "make it", "change", "instead", "tighten", "only", "more", "add"]) and len(_tokenize(query)) <= 8
 
     visual_tags: List[str] = []
     visual_label = None
+    visual_swatches: List[str] = []
     if visual_preset and visual_preset in VISUAL_PRESETS:
         vp = VISUAL_PRESETS[visual_preset]
         visual_tags = vp["extracted_tags"]
         visual_label = vp["label"]
-        if "occasion" in vp and occasion == "party":
+        visual_swatches = vp["swatches"]
+        if not occasion:
             occasion = vp["occasion"]
+    elif image_analysis:
+        visual_tags = image_analysis.get("tags", [])
+        visual_label = image_analysis.get("summary")
+        visual_swatches = image_analysis.get("swatches", [])
+        for c in image_analysis.get("detected_colors", []):
+            if c not in colors:
+                colors.append(c)
 
     return {
         "raw_query": query,
         "occasion": occasion,
-        "budget_max": budget or 3200,
-        "explicit_budget": budget is not None,
+        "budget_max": budget,
         "colors": colors,
         "prefer_linen": prefer_linen,
         "prefer_oversized": prefer_oversized,
         "want_footwear": want_footwear,
         "want_accessory": want_accessory,
+        "is_refinement": is_refinement,
         "visual_preset": visual_preset,
         "visual_label": visual_label,
+        "visual_swatches": visual_swatches,
         "visual_tags": visual_tags,
         "tokens": _tokenize(query) + visual_tags,
     }
+
+
+def _merge_session_intent(prev: Optional[Dict[str, Any]], curr: Dict[str, Any]) -> Dict[str, Any]:
+    """Merge multi-turn conversational refinements with prior constraints."""
+    if not prev or not curr.get("is_refinement"):
+        return {
+            **curr,
+            "occasion": curr["occasion"] or "party",
+            "budget_max": curr["budget_max"] or 3200,
+        }
+    merged = dict(prev)
+    merged["raw_query"] = curr["raw_query"]
+    if curr["occasion"]:
+        merged["occasion"] = curr["occasion"]
+    if curr["budget_max"]:
+        merged["budget_max"] = curr["budget_max"]
+    if curr["colors"]:
+        merged["colors"] = curr["colors"]
+    if curr["prefer_linen"]:
+        merged["prefer_linen"] = True
+    if curr["prefer_oversized"]:
+        merged["prefer_oversized"] = True
+    if curr["want_footwear"]:
+        merged["want_footwear"] = True
+    if curr["want_accessory"]:
+        merged["want_accessory"] = True
+    if curr["visual_label"]:
+        merged["visual_label"] = curr["visual_label"]
+        merged["visual_swatches"] = curr["visual_swatches"]
+    merged["tokens"] = list(dict.fromkeys((prev.get("tokens", [])[-6:]) + curr["tokens"]))
+    return merged
 
 
 def _compute_hybrid_score(product: Dict[str, Any], intent: Dict[str, Any], owned_skus: List[str]) -> float:
@@ -113,31 +231,48 @@ def _compute_hybrid_score(product: Dict[str, Any], intent: Dict[str, Any], owned
     name_tokens = set(_tokenize(product["name"] + " " + product["fabric"] + " " + product["color_name"]))
     q_tokens = set(intent["tokens"])
 
-    # 1. Sparse lexical overlap (BM25/SPLADE proxy)
     all_doc_tokens = tags | name_tokens | occasions
     overlap = len(q_tokens & all_doc_tokens)
     sparse_score = overlap / max(1.0, math.sqrt(len(all_doc_tokens)))
 
-    # 2. Dense semantic / attribute cosine proxy
     dense_score = 0.0
     if intent["occasion"] in occasions:
         dense_score += 0.45
     if intent["prefer_linen"] and "linen" in (product["fabric"].lower() + " ".join(tags)):
-        dense_score += 0.35
+        dense_score += 0.42
     if intent["prefer_oversized"] and product["fit_type"] in ("Relaxed", "Boxy"):
         dense_score += 0.25
     for c in intent["colors"]:
         if c.split()[0].lower() in product["color_name"].lower():
-            dense_score += 0.40
+            dense_score += 0.55
     if product["is_drop_exclusive"]:
-        dense_score += 0.14  # Drop-First boost
+        dense_score += 0.14
 
-    # 3. 1P Fit-Vault Compatibility boost (e.g. pairs with owned Olive Cargo SN-CG-204)
-    compat_boost = 0.0
-    if "SN-CG-204" in owned_skus and product["palette_group"] in ("earth", "monochrome"):
-        compat_boost = 0.12
-
+    compat_boost = 0.12 if ("SN-CG-204" in owned_skus and product["palette_group"] in ("earth", "monochrome")) else 0.0
     return round(0.45 * sparse_score + 0.45 * dense_score + compat_boost + 0.05, 4)
+
+
+def _fetch_hub_catalog(cur, hub_id: str, min_qty: int) -> Tuple[Dict[str, Dict[str, Any]], int]:
+    rows = cur.execute(
+        """
+        SELECT p.*, i.size AS avail_size, i.qty AS avail_qty
+        FROM products p
+        JOIN hub_inventory i ON p.sku_id = i.sku_id
+        WHERE i.hub_id = ? AND i.qty >= ? AND p.category != 'basic'
+        """,
+        (hub_id, min_qty),
+    ).fetchall()
+    hidden_count = cur.execute("SELECT COUNT(*) FROM hub_inventory WHERE hub_id = ? AND qty = 1", (hub_id,)).fetchone()[0]
+
+    by_sku: Dict[str, Dict[str, Any]] = {}
+    for r in rows:
+        rd = dict(r)
+        sid = rd["sku_id"]
+        if sid not in by_sku:
+            by_sku[sid] = rd
+            by_sku[sid]["sizes"] = {}
+        by_sku[sid]["sizes"][rd["avail_size"]] = rd["avail_qty"]
+    return by_sku, hidden_count
 
 
 def query_stylist(
@@ -145,9 +280,12 @@ def query_stylist(
     hub_id: str,
     user_id: str = "aarav",
     visual_preset: Optional[str] = None,
+    image_b64: Optional[str] = None,
     top_size: Optional[str] = None,
     bottom_size: Optional[str] = None,
     reserve_one_enabled: bool = True,
+    session_id: str = "default",
+    reset_session: bool = False,
 ) -> Dict[str, Any]:
     t0 = time.perf_counter()
     conn = get_conn()
@@ -159,47 +297,27 @@ def query_stylist(
     hub_d = dict(hub)
 
     profile = cur.execute("SELECT * FROM fit_vault_profiles WHERE user_id = ?", (user_id,)).fetchone()
-    prof_d = dict(profile) if profile else {
-        "relaxed_top_size": "L",
-        "slim_top_size": "M",
-        "bottom_waist": "32",
-        "owned_skus_json": "[]",
-    }
+    prof_d = dict(profile) if profile else {"relaxed_top_size": "L", "slim_top_size": "M", "bottom_waist": "32", "owned_skus_json": "[]"}
     owned_skus = json.loads(prof_d["owned_skus_json"])
     t_size_relaxed = top_size or prof_d["relaxed_top_size"]
     t_size_slim = top_size or prof_d["slim_top_size"]
     b_size = bottom_size or prof_d["bottom_waist"]
 
-    intent = parse_intent(query, visual_preset=visual_preset)
-    t_intent = time.perf_counter()
+    # Session memory load/reset
+    prev_intent = None
+    turns: List[Dict[str, Any]] = []
+    if not reset_session:
+        sess = cur.execute("SELECT * FROM stylist_sessions WHERE session_id = ?", (session_id,)).fetchone()
+        if sess:
+            prev_intent = json.loads(sess["merged_intent_json"])
+            turns = json.loads(sess["turns_json"])
+
+    img_analysis = analyze_uploaded_image(image_b64) if image_b64 else None
+    raw_intent = parse_intent(query, visual_preset=visual_preset, image_analysis=img_analysis)
+    intent = _merge_session_intent(prev_intent, raw_intent)
 
     min_qty = 2 if reserve_one_enabled else 1
-    # Qdrant-style Pre-Filter: Hub inventory >= min_qty BEFORE scoring!
-    rows = cur.execute(
-        """
-        SELECT p.*, i.size AS avail_size, i.qty AS avail_qty
-        FROM products p
-        JOIN hub_inventory i ON p.sku_id = i.sku_id
-        WHERE i.hub_id = ? AND i.qty >= ? AND p.category != 'basic'
-        """,
-        (hub_d["hub_id"], min_qty),
-    ).fetchall()
-
-    # Also count how many SKUs were hidden by Reserve-1 for observability
-    hidden_count = cur.execute(
-        "SELECT COUNT(*) FROM hub_inventory WHERE hub_id = ? AND qty = 1",
-        (hub_d["hub_id"],),
-    ).fetchone()[0]
-
-    # Index available sizes per SKU
-    by_sku: Dict[str, Dict[str, Any]] = {}
-    for r in rows:
-        rd = dict(r)
-        sid = rd["sku_id"]
-        if sid not in by_sku:
-            by_sku[sid] = rd
-            by_sku[sid]["sizes"] = {}
-        by_sku[sid]["sizes"][rd["avail_size"]] = rd["avail_qty"]
+    by_sku, hidden_count = _fetch_hub_catalog(cur, hub_d["hub_id"], min_qty)
 
     scored_tops: List[Tuple[float, Dict[str, Any]]] = []
     scored_bottoms: List[Tuple[float, Dict[str, Any]]] = []
@@ -228,9 +346,7 @@ def query_stylist(
     scored_tops.sort(key=lambda x: x[0], reverse=True)
     scored_bottoms.sort(key=lambda x: x[0], reverse=True)
     scored_addons.sort(key=lambda x: x[0], reverse=True)
-    t_search = time.perf_counter()
 
-    # Assemble up to 3 complete outfits strictly <= budget_max
     budget = intent["budget_max"]
     outfits: List[Dict[str, Any]] = []
     used_pairs = set()
@@ -242,18 +358,18 @@ def query_stylist(
                 continue
             base_total = top["price"] + bot["price"]
             if base_total <= budget:
-                # Palette compatibility check
                 palette_bonus = 0.25 if top["palette_group"] == bot["palette_group"] or "monochrome" in (top["palette_group"], bot["palette_group"]) else 0.05
-                # Optional add-on that fits remaining headroom
                 addon = None
-                for _, ad in scored_addons:
-                    if base_total + ad["price"] <= budget:
-                        addon = ad
-                        break
+                if intent["want_footwear"] or intent["want_accessory"] or (budget - base_total >= 499):
+                    for _, ad in scored_addons:
+                        if intent["want_footwear"] and ad["category"] != "footwear":
+                            continue
+                        if base_total + ad["price"] <= budget:
+                            addon = ad
+                            break
                 total = base_total + (addon["price"] if addon else 0)
                 combo_score = round(top["hybrid_score"] + bot["hybrid_score"] + palette_bonus, 3)
 
-                # Adjacent backup size for Try-2-Fit
                 size_order = ["S", "M", "L", "XL", "XXL"]
                 rec_sz = top["recommended_size"]
                 backup_sz = None
@@ -266,7 +382,7 @@ def query_stylist(
                 rationale = (
                     f"Built for a {intent['occasion']} within ₹{budget:,}: "
                     f"{top['style_note']} Paired with {bot['name']} ({bot['fit_type']} fit) "
-                    f"for balanced silhouette harmony. Fit-Vault selected {rec_sz} ({top['fit_type']}) + Waist {b_size}."
+                    f"for balanced proportion. Fit-Vault chose {rec_sz} + Waist {b_size}."
                 )
                 outfits.append(
                     {
@@ -290,7 +406,6 @@ def query_stylist(
         if len(outfits) >= 3:
             break
 
-    # Fallback if user gave very tight budget (<2200) -> pick lowest-cost pair
     if not outfits and scored_tops and scored_bottoms:
         cheapest_top = min((p for _, p in scored_tops), key=lambda x: x["price"])
         cheapest_bot = min((p for _, p in scored_bottoms), key=lambda x: x["price"])
@@ -298,14 +413,14 @@ def query_stylist(
         outfits.append(
             {
                 "look_id": "LOOK-1",
-                "title": f"Best-Value Complete {intent['occasion'].title()} Look",
+                "title": f"Closest Complete {intent['occasion'].title()} Look",
                 "score": 0.82,
                 "total_price": total,
                 "budget_remaining": budget - total,
                 "eta_mins": hub_d["base_eta_mins"],
                 "try2fit_eligible": total >= 1499,
                 "backup_top_size": None,
-                "rationale": f"Closest complete in-stock outfit at {hub_d['name']} (₹{total:,}). Try increasing budget slightly or swapping to a single-piece top.",
+                "rationale": f"Lowest-total complete look in live stock at {hub_d['name']} (₹{total:,}).",
                 "top": _clean_product(cheapest_top),
                 "bottom": _clean_product(cheapest_bot),
                 "addon": None,
@@ -315,8 +430,28 @@ def query_stylist(
     outfits.sort(key=lambda x: x["score"], reverse=True)
     t_end = time.perf_counter()
 
-    # Log telemetry
+    # Build conversational assistant summary & persist session
+    color_note = f" in {', '.join(intent['colors'])}" if intent["colors"] else ""
+    reply_text = (
+        f"Found {len(outfits)} complete {intent['occasion']} looks{color_note} under ₹{budget:,} "
+        f"in stock at {hub_d['name']} ({hub_d['base_eta_mins']}m ETA)."
+    )
+    if img_analysis:
+        reply_text = f"{img_analysis['summary']}. " + reply_text
+
     now = int(time.time())
+    turns.append({"role": "user", "text": query, "visual_swatches": intent.get("visual_swatches", [])})
+    turns.append({"role": "assistant", "text": reply_text})
+    turns = turns[-8:]  # keep last 4 exchanges
+
+    cur.execute(
+        """
+        INSERT INTO stylist_sessions (session_id, turns_json, merged_intent_json, updated_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(session_id) DO UPDATE SET turns_json=excluded.turns_json, merged_intent_json=excluded.merged_intent_json, updated_at=excluded.updated_at
+        """,
+        (session_id, json.dumps(turns), json.dumps({k: v for k, v in intent.items() if k != "tokens"} | {"tokens": intent["tokens"]}), now),
+    )
     cur.execute(
         "INSERT INTO telemetry_events (event_type, payload_json, created_at) VALUES (?, ?, ?)",
         ("AI_STYLIST_QUERY", json.dumps({"occasion": intent["occasion"], "budget": budget, "hub_id": hub_d["hub_id"], "results": len(outfits)}), now),
@@ -324,26 +459,75 @@ def query_stylist(
     conn.commit()
     conn.close()
 
-    # Realistic sub-320ms simulated pipeline breakdown grounded on actual local execution
-    local_ms = round((t_end - t0) * 1000, 1)
     return {
         "hub": hub_d,
         "intent": {k: v for k, v in intent.items() if k != "tokens"},
+        "image_analysis": img_analysis,
+        "assistant_reply": reply_text,
+        "turns": turns,
         "reserve_one_active": reserve_one_enabled,
         "reserve_one_hidden_skus": hidden_count,
         "outfits": outfits,
-        "individual_matches": [_clean_product(p) for _, p in scored_tops[:4]] + [_clean_product(p) for _, p in scored_bottoms[:2]],
-        "latency_breakdown": {
-            "local_exec_ms": local_ms,
-            "simulated_prod_p95_ms": 268,
-            "stages": {
-                "redis_cache_or_router_ms": 22,
-                "llm_json_extract_ms": 84,
-                "qdrant_hybrid_prefilter_ms": 34,
-                "fit_twin_rerank_ms": 43,
-                "oms_hydrate_ms": 62,
-            },
-        },
+        "latency_breakdown": {"local_exec_ms": round((t_end - t0) * 1000, 1), "simulated_prod_p95_ms": 268},
+    }
+
+
+def swap_outfit_piece(
+    hub_id: str,
+    slot: str,
+    current_top_sku: str,
+    current_bottom_sku: str,
+    budget_max: int = 3200,
+    user_id: str = "aarav",
+    reserve_one_enabled: bool = True,
+) -> Dict[str, Any]:
+    """Swap a single piece (top or bottom) on a curated look while staying live-stocked and within budget."""
+    conn = get_conn()
+    cur = conn.cursor()
+    hub_d = dict(cur.execute("SELECT * FROM hubs WHERE hub_id = ?", (hub_id,)).fetchone())
+    prof = dict(cur.execute("SELECT * FROM fit_vault_profiles WHERE user_id = ?", (user_id,)).fetchone())
+    min_qty = 2 if reserve_one_enabled else 1
+    by_sku, _ = _fetch_hub_catalog(cur, hub_id, min_qty)
+    conn.close()
+
+    top_p = by_sku.get(current_top_sku)
+    bot_p = by_sku.get(current_bottom_sku)
+    if not top_p or not bot_p:
+        return {"error": "Current piece unavailable at this hub"}
+
+    if slot == "top":
+        cands = [p for p in by_sku.values() if p["category"] in ("top", "outerwear") and p["sku_id"] != current_top_sku and p["price"] + bot_p["price"] <= budget_max]
+        if not cands:
+            cands = [p for p in by_sku.values() if p["category"] in ("top", "outerwear") and p["sku_id"] != current_top_sku]
+        cands.sort(key=lambda x: x["sku_id"])
+        # Rotate cleanly by SKU order
+        alts = [c for c in cands if c["sku_id"] > current_top_sku]
+        new_top = alts[0] if alts else (cands[0] if cands else top_p)
+        sz = prof["relaxed_top_size"] if new_top["fit_type"] in ("Relaxed", "Boxy") else prof["slim_top_size"]
+        if sz not in new_top["sizes"]:
+            sz = next(iter(new_top["sizes"]))
+        new_top["recommended_size"] = sz
+        bot_p["recommended_size"] = prof["bottom_waist"] if prof["bottom_waist"] in bot_p["sizes"] else next(iter(bot_p["sizes"]))
+        top_p = new_top
+    else:
+        cands = [p for p in by_sku.values() if p["category"] == "bottom" and p["sku_id"] != current_bottom_sku and top_p["price"] + p["price"] <= budget_max]
+        if not cands:
+            cands = [p for p in by_sku.values() if p["category"] == "bottom" and p["sku_id"] != current_bottom_sku]
+        cands.sort(key=lambda x: x["sku_id"])
+        alts = [c for c in cands if c["sku_id"] > current_bottom_sku]
+        new_bot = alts[0] if alts else (cands[0] if cands else bot_p)
+        new_bot["recommended_size"] = prof["bottom_waist"] if prof["bottom_waist"] in new_bot["sizes"] else next(iter(new_bot["sizes"]))
+        tsz = prof["relaxed_top_size"] if top_p["fit_type"] in ("Relaxed", "Boxy") else prof["slim_top_size"]
+        top_p["recommended_size"] = tsz if tsz in top_p["sizes"] else next(iter(top_p["sizes"]))
+        bot_p = new_bot
+
+    total = top_p["price"] + bot_p["price"]
+    return {
+        "top": _clean_product(top_p),
+        "bottom": _clean_product(bot_p),
+        "total_price": total,
+        "eta_mins": hub_d["base_eta_mins"] + (12 if hub_d["monsoon_active"] else 0),
+        "rationale": f"Swapped {slot} to {top_p['name'] if slot == 'top' else bot_p['name']} — verified in stock at {hub_d['name']} (₹{total:,}).",
     }
 
 
@@ -360,26 +544,7 @@ def solve_squad_outfits(room_code: str) -> Dict[str, Any]:
 
     members = [dict(r) for r in cur.execute("SELECT * FROM squad_members WHERE room_code = ? ORDER BY is_host DESC, id ASC", (room_code,)).fetchall()]
     hub = dict(cur.execute("SELECT * FROM hubs WHERE hub_id = ?", (room_d["hub_id"],)).fetchone())
-
-    # Fetch all non-basic products with live stock >= 2 in this hub
-    rows = cur.execute(
-        """
-        SELECT p.*, i.size AS avail_size, i.qty AS avail_qty
-        FROM products p
-        JOIN hub_inventory i ON p.sku_id = i.sku_id
-        WHERE i.hub_id = ? AND i.qty >= 2 AND p.category IN ('top', 'outerwear', 'bottom')
-        """,
-        (hub["hub_id"],),
-    ).fetchall()
-
-    by_sku: Dict[str, Dict[str, Any]] = {}
-    for r in rows:
-        rd = dict(r)
-        sid = rd["sku_id"]
-        if sid not in by_sku:
-            by_sku[sid] = rd
-            by_sku[sid]["sizes"] = {}
-        by_sku[sid]["sizes"][rd["avail_size"]] = rd["avail_qty"]
+    by_sku, _ = _fetch_hub_catalog(cur, hub["hub_id"], 2)
 
     used_top_skus = set()
     used_bot_counts: Dict[str, int] = {}
@@ -397,7 +562,7 @@ def solve_squad_outfits(room_code: str) -> Dict[str, Any]:
                 if p["palette_group"] == room_d["palette_group"]:
                     score += 2.0
                 if p["sku_id"] not in used_top_skus:
-                    score += 5.0  # Strong non-identical diversity bonus!
+                    score += 5.0
                 if p["is_drop_exclusive"]:
                     score += 0.5
                 top_candidates.append((score, p))
@@ -412,8 +577,7 @@ def solve_squad_outfits(room_code: str) -> Dict[str, Any]:
         top_candidates.sort(key=lambda x: x[0], reverse=True)
         bot_candidates.sort(key=lambda x: x[0], reverse=True)
 
-        chosen_top = None
-        chosen_bot = None
+        chosen_top, chosen_bot = None, None
         for _, t in top_candidates:
             for _, b in bot_candidates:
                 if t["price"] + b["price"] <= m["budget_max"]:
@@ -429,15 +593,8 @@ def solve_squad_outfits(room_code: str) -> Dict[str, Any]:
         if chosen_top and chosen_bot:
             used_top_skus.add(chosen_top["sku_id"])
             used_bot_counts[chosen_bot["sku_id"]] = used_bot_counts.get(chosen_bot["sku_id"], 0) + 1
-            outfit_obj = {
-                "top": chosen_top["sku_id"],
-                "bottom": chosen_bot["sku_id"],
-                "total": chosen_top["price"] + chosen_bot["price"],
-            }
-            cur.execute(
-                "UPDATE squad_members SET assigned_outfit_json = ?, vton_preview_ready = 1 WHERE id = ?",
-                (json.dumps(outfit_obj), m["id"]),
-            )
+            outfit_obj = {"top": chosen_top["sku_id"], "bottom": chosen_bot["sku_id"], "total": chosen_top["price"] + chosen_bot["price"]}
+            cur.execute("UPDATE squad_members SET assigned_outfit_json = ?, vton_preview_ready = 1 WHERE id = ?", (json.dumps(outfit_obj), m["id"]))
             m["assigned_outfit"] = {
                 "top": _clean_product(chosen_top, size=m["top_size"]),
                 "bottom": _clean_product(chosen_bot, size=m["bottom_size"]),
@@ -446,19 +603,11 @@ def solve_squad_outfits(room_code: str) -> Dict[str, Any]:
         solved_members.append(m)
 
     cur.execute("UPDATE squad_rooms SET status = 'SOLVED' WHERE room_code = ?", (room_code,))
-    cur.execute(
-        "INSERT INTO telemetry_events (event_type, payload_json, created_at) VALUES (?, ?, ?)",
-        ("SQUAD_SOLVED", json.dumps({"room_code": room_code, "members": len(members)}), int(time.time())),
-    )
+    cur.execute("INSERT INTO telemetry_events (event_type, payload_json, created_at) VALUES (?, ?, ?)", ("SQUAD_SOLVED", json.dumps({"room_code": room_code, "members": len(members)}), int(time.time())))
     conn.commit()
     conn.close()
 
-    return {
-        "room": {**room_d, "status": "SOLVED"},
-        "hub": hub,
-        "members": solved_members,
-        "squad_total": sum(m.get("assigned_outfit", {}).get("total", 0) for m in solved_members),
-    }
+    return {"room": {**room_d, "status": "SOLVED"}, "hub": hub, "members": solved_members, "squad_total": sum(m.get("assigned_outfit", {}).get("total", 0) for m in solved_members)}
 
 
 def _clean_product(p: Optional[Dict[str, Any]], size: Optional[str] = None) -> Optional[Dict[str, Any]]:

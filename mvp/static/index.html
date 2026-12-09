@@ -131,7 +131,7 @@
         </button>
       </div>
 
-      <!-- Styled Complete Outfits -->
+      <!-- Styled Complete Outfits + Multi-Turn Conversational Thread -->
       <div class="block-head" style="margin-top:34px;">
         <div>
           <span class="sub-kicker" id="stylistMetaLine">STYLED FOR YOUR OCCASION</span>
@@ -139,14 +139,15 @@
         </div>
         <div class="refine-row">
           <span class="muted-lbl">Refine:</span>
-          <button class="soft-pill refine-q" data-add="olive">Olive</button>
-          <button class="soft-pill refine-q" data-add="linen">Linen</button>
+          <button class="soft-pill refine-q" data-add="make it olive">Olive</button>
+          <button class="soft-pill refine-q" data-add="make it linen">Linen</button>
           <button class="soft-pill refine-q" data-add="under 2300">Under &#8377;2,300</button>
-          <button class="soft-pill refine-q" data-add="loafers">+ Footwear</button>
-          <button class="soft-pill" id="clearFiltersBtn">Reset</button>
+          <button class="soft-pill refine-q" data-add="add loafers">+ Footwear</button>
+          <button class="soft-pill" id="clearFiltersBtn">New Thread</button>
         </div>
       </div>
 
+      <div id="stylistThread" class="thread-box"></div>
       <div id="stylistResults" class="looks-row"></div>
 
       <!-- Interactive Live Store Rack with Filters & Sliders -->
@@ -263,14 +264,20 @@
           <h2 id="squadHeaderTitle">TechFest Farewell Afterparty</h2>
           <p id="squadSummaryBar" class="muted-p"></p>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label class="ops-check" title="Auto-refresh room every 3s for multi-tab demo">
+            <input type="checkbox" id="squadLiveSyncChk" checked />
+            <span>Live Sync</span>
+          </label>
           <button id="copyShareBtn" class="btn-outline">Copy Share Link</button>
-          <button id="solveSquadBtn" class="btn-outline">Re-Coordinate All</button>
-          <button id="checkoutSquadBtn" class="btn-solid">Order Whole Squad (60m)</button>
+          <button id="renderSquadVtonBtn" class="btn-outline">Preview Whole Squad</button>
+          <button id="solveSquadBtn" class="btn-outline">Re-Coordinate</button>
+          <button id="checkoutSquadBtn" class="btn-solid">Order Squad (60m)</button>
         </div>
       </div>
 
       <div id="shareUrlBanner" class="notice-strip"></div>
+      <div id="squadPreviewStrip" class="squad-preview-strip hidden"></div>
       <div id="squadGrid" class="squad-grid"></div>
       <div id="squadCheckoutResult"></div>
     </section>
@@ -315,11 +322,32 @@
           </div>
 
           <div class="panel-card">
-            <h3>2. Select Garments</h3>
+            <h3>2. Select Garments &amp; Drape</h3>
             <div class="stack-ctrl">
               <div><label class="ctrl-lbl">Primary Shirt / Polo</label><select id="vtonTopSelect" class="clean-select full"></select></div>
               <div><label class="ctrl-lbl">Trouser / Cargo</label><select id="vtonBotSelect" class="clean-select full"></select></div>
               <div><label class="ctrl-lbl">Overshirt / Jacket Layer</label><select id="vtonOutSelect" class="clean-select full"></select></div>
+              <div class="form-2col" style="margin-top:2px;">
+                <div>
+                  <label class="ctrl-lbl">Styling</label>
+                  <select id="vtonFitStyle" class="clean-select full">
+                    <option value="untucked">Untucked (Relaxed)</option>
+                    <option value="tucked">Tucked (Tailored)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="ctrl-lbl">Lighting Mood</label>
+                  <select id="vtonLighting" class="clean-select full">
+                    <option value="studio">Studio Neutral</option>
+                    <option value="evening">Evening Rooftop</option>
+                    <option value="resort">Golden Resort</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slider-group" style="margin-top:4px;">
+                <label for="vtonScaleSlider" class="ctrl-lbl" style="margin:0;">Garment Fit Scale: <strong id="vtonScaleVal">100%</strong></label>
+                <input id="vtonScaleSlider" type="range" min="90" max="110" step="2" value="100" style="flex:1;" />
+              </div>
             </div>
             <div style="display:flex; gap:8px; margin-top:14px;">
               <button id="renderVtonBtn" class="btn-solid" style="flex:1;">Preview On Model</button>
@@ -347,6 +375,7 @@
             </div>
           </div>
           <div id="vtonStatusStrip" class="muted-p" style="margin-top:10px;"></div>
+          <div id="vtonHistoryRow" class="vton-history-row"></div>
         </div>
       </div>
     </section>
