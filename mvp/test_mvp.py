@@ -103,7 +103,9 @@ def run_tests():
         st, stl = _req(base, f"/api/orders/{oid}/settle", "POST", {"outcome": "keep_backup"})
         assert st == 200 and stl["order"]["status"] == "COMPLETED" and stl["order"]["settled_amount"] == 2498
 
-        # 7. QR Bridge & Monsoon Toggle & Metrics
+        # 7. QR Bridge & Monsoon Toggle & Fit Vault & Order Advance & Metrics
+        st, fv = _req(base, "/api/fit-vault", "POST", {"relaxed_top_size": "L", "slim_top_size": "M", "bottom_waist": "32"})
+        assert st == 200 and fv["profile"]["relaxed_top_size"] == "L"
         st, qr = _req(base, "/api/qr-bridge/scan", "POST", {"partner": "Blinkit", "city": "Bengaluru"})
         assert st == 200 and qr["cac_inr"] == 20 and qr["discount_coupon_issued"] is False
         st, mn = _req(base, "/api/hubs/toggle-monsoon", "POST", {"hub_id": "BLR-IND-04"})

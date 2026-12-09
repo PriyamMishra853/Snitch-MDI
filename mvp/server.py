@@ -127,6 +127,7 @@ class SnitchHandler(BaseHTTPRequestHandler):
                         "is_drop_exclusive": bool(d["is_drop_exclusive"]),
                         "drop_label": d["drop_label"],
                         "style_note": d["style_note"],
+                        "image_url": f"/assets/{sid}.jpg",
                         "sizes": {},
                     }
                 prods[sid]["sizes"][d["size"]] = d["qty"]
@@ -329,6 +330,32 @@ class SnitchHandler(BaseHTTPRequestHandler):
         if m_settle:
             return self._settle_try2fit(m_settle.group(1), body.get("outcome", "keep_primary"))
 
+        if path == "/api/fit-vault":
+            conn = get_conn()
+            now = int(time.time())
+            conn.execute(
+                """
+                UPDATE fit_vault_profiles
+                SET relaxed_top_size = ?, slim_top_size = ?, bottom_waist = ?, updated_at = ?
+                WHERE user_id = 'aarav'
+                """,
+                (
+                    body.get("relaxed_top_size", "L"),
+                    body.get("slim_top_size", "M"),
+                    body.get("bottom_waist", "32"),
+                    now,
+                ),
+            )
+            conn.commit()
+            prof = dict(conn.execute("SELECT * FROM fit_vault_profiles WHERE user_id = 'aarav'").fetchone())
+            conn.close()
+            prof["owned_skus"] = json.loads(prof["owned_skus_json"])
+            return self._send_json({"profile": prof})
+
+        m_adv = re.match(r"^/api/orders/([A-Za-z0-9_-]+)/advance$", path)
+        if m_adv:
+            return self._advance_order(m_adv.group(1))
+
         if path == "/api/qr-bridge/scan":
             conn = get_conn()
             now = int(time.time())
@@ -524,6 +551,23 @@ class SnitchHandler(BaseHTTPRequestHandler):
         updated["items"] = json.loads(updated["items_json"])
         updated["backup_sku"] = backup
         self._send_json({"order": updated, "outcome": outcome, "restocked_to_ebo": True})
+
+    def _advance_order(self, order_id: str) -> None:
+        flow = ["PICKING", "DISPATCHED", "DOORSTEP_TRIAL", "COMPLETED"]
+        conn = get_conn()
+        order = conn.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,)).fetchone()
+        if not order:
+            conn.close()
+            return self._send_json({"error": "Order not found"}, 404)
+        cur_status = order["status"]
+        nxt = flow[min(len(flow) - 1, flow.index(cur_status) + 1)] if cur_status in flow else "COMPLETED"
+        conn.execute("UPDATE orders SET status = ? WHERE order_id = ?", (nxt, order_id))
+        conn.commit()
+        updated = dict(conn.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,)).fetchone())
+        conn.close()
+        updated["items"] = json.loads(updated["items_json"])
+        updated["backup_sku"] = json.loads(updated["backup_sku_json"]) if updated["backup_sku_json"] else None
+        self._send_json({"order": updated})
 
     def _checkout_squad(self, code: str) -> None:
         detail = self._get_squad_detail(code)

@@ -480,6 +480,7 @@ def _clean_product(p: Optional[Dict[str, Any]], size: Optional[str] = None) -> O
         "is_drop_exclusive": bool(p["is_drop_exclusive"]),
         "drop_label": p["drop_label"],
         "style_note": p["style_note"],
+        "image_url": f"/assets/{p['sku_id']}.jpg",
         "recommended_size": sz,
         "available_qty": sizes_map.get(sz, p.get("recommended_qty", 5)) if sz else 5,
         "available_sizes": list(sizes_map.keys()) if sizes_map else [],

@@ -3,181 +3,223 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SNITCH NOW — 60-Minute Style, Try-On &amp; Squad Shopping</title>
+  <title>SNITCH NOW — 60-Minute Fast Fashion, Virtual Try-On &amp; Squad Styling</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Subtle Luxury Announcement Strip -->
-  <div class="promo-strip">
-    <span>60-MIN DELIVERY FROM YOUR NEAREST SNITCH STORE</span>
-    <span class="dot">&bull;</span>
-    <span>FREE TRY-2-FIT BACKUP SIZE ON ORDERS &ge; &#8377;1,499</span>
-    <span class="dot">&bull;</span>
-    <span>THURSDAY 6 PM DROP CLUB: 14 DAYS EARLY</span>
+  <!-- Subtle Luxury Top Bar -->
+  <div class="announcement">
+    <span>60-MINUTE DELIVERY FROM NEAREST SNITCH STORE</span>
+    <span class="sep-dot">&middot;</span>
+    <span>FREE DOORSTEP TRY-2-FIT ON ORDERS &#8377;1,499+</span>
+    <span class="sep-dot">&middot;</span>
+    <span>THURSDAY 6 PM DROP CLUB: 14 DAYS BEFORE MARKETPLACES</span>
   </div>
 
-  <!-- Editorial Storefront Header -->
-  <header class="navbar">
-    <div class="nav-left">
-      <a href="#" class="brand" id="brandHome">SNITCH<span class="brand-tag">NOW</span></a>
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <button class="nav-link active" data-tab="shop">Shop &amp; Style</button>
-        <button class="nav-link" data-tab="squad">Squad Shopping</button>
-        <button class="nav-link" data-tab="vton">Virtual Try-On</button>
-        <button class="nav-link" data-tab="drops">Drop Club &amp; Orders</button>
-        <button class="nav-link subtle-link" data-tab="strategy">Strategy &amp; Impact</button>
-      </nav>
-    </div>
-
-    <div class="nav-right">
-      <div class="location-pill">
-        <span class="loc-dot"></span>
-        <select id="hubSelect" aria-label="Select nearby Snitch store"></select>
-        <span id="hubEtaBadge" class="eta-tag">44 min</span>
+  <!-- Main Sticky Navigation -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="h-left">
+        <a href="#" class="wordmark" id="brandHome">SNITCH<span>NOW</span></a>
+        <nav class="main-nav" aria-label="Primary">
+          <button class="nav-item active" data-tab="shop">Shop &amp; Style</button>
+          <button class="nav-item" data-tab="squad">Squad Shopping</button>
+          <button class="nav-item" data-tab="vton">Virtual Try-On</button>
+          <button class="nav-item" data-tab="drops">Drop Club &amp; Orders</button>
+          <button class="nav-item nav-eval" data-tab="strategy">Strategy Console</button>
+        </nav>
       </div>
-      <button id="fitProfileBtn" class="icon-btn" title="Your 1P Fit Vault">
-        <span id="fitVaultChip">Fit Vault: M / 32</span>
-      </button>
-      <button id="bagOpenBtn" class="bag-btn">
-        <span>Bag</span>
-        <span id="bagCountBadge" class="bag-count">0</span>
-      </button>
+
+      <div class="h-right">
+        <div class="store-selector" title="Select local 60-minute store hub">
+          <span class="pulse-dot"></span>
+          <select id="hubSelect" aria-label="Local Snitch Store"></select>
+          <span id="hubEtaBadge" class="eta-chip">44m</span>
+        </div>
+        <button id="fitProfileBtn" class="hdr-btn" title="Edit Fit Vault sizes">
+          <span id="fitVaultChip">Fit: M/L &middot; 32</span>
+        </button>
+        <button id="wishlistOpenBtn" class="hdr-btn" title="Saved Wishlist">
+          &#9825; <span id="wishCount">0</span>
+        </button>
+        <button id="bagOpenBtn" class="bag-cta">
+          Bag <span id="bagCountBadge">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="page-wrap">
+  <main class="shell">
     <!-- =========================================================
-         VIEW 1: SHOP & STYLE (CONCIERGE + LOOKBOOKS + STORE RACK)
+         VIEW 1: SHOP & STYLE
          ========================================================= -->
-    <section id="tab-shop" class="view active">
-      <!-- Editorial Hero + Style Concierge -->
-      <div class="hero-editorial">
-        <div class="hero-copy">
-          <div class="kicker">CURATED FROM LIVE STORE INVENTORY &bull; ZERO STOCKOUTS</div>
-          <h1>Dress for tonight, delivered in 60 minutes.</h1>
-          <p class="hero-sub">
-            Tell our Personal Stylist your occasion and budget, upload an inspiration photo, or browse what's hanging right now at your nearest Snitch store.
+    <section id="tab-shop" class="tab-view active">
+      <!-- Full-Bleed Photorealistic Editorial Hero -->
+      <div class="campaign-hero">
+        <img src="/assets/hero_editorial.jpg" alt="Snitch Now Editorial Menswear" class="hero-img" />
+        <div class="hero-scrim"></div>
+        <div class="hero-overlay">
+          <span class="hero-kicker">NEW SEASON &middot; IN STOCK WITHIN 4 KM</span>
+          <h1>Dressed for tonight.<br/>At your door in 60 minutes.</h1>
+          <p class="hero-desc">
+            Ask our Stylist for a complete occasion outfit, match a look from a photo, or shop the live rack at your nearest Snitch store.
           </p>
 
-          <div class="search-bar">
+          <div class="concierge-bar">
             <input
               id="stylistInput"
               type="text"
               value="I need a complete outfit for a college farewell under ₹2,500"
-              placeholder="e.g., Complete outfit for a college farewell under ₹2,500..."
+              placeholder="Try: Complete outfit for a college farewell under ₹2,500..."
             />
-            <button id="stylistRunBtn" class="btn-black">Find Looks</button>
+            <button id="stylistRunBtn" class="btn-solid">Style Me</button>
           </div>
 
-          <div class="occasion-pills">
-            <span class="pill-label">Quick occasions:</span>
-            <button class="pill-btn preset-q" data-q="I need a complete outfit for a college farewell under ₹2,500">College Farewell &le; &#8377;2,500</button>
-            <button class="pill-btn preset-q" data-q="Breathable black rooftop party outfit under ₹2,600">Rooftop Night</button>
-            <button class="pill-btn preset-q" data-q="240gsm oversized streetwear cargo look for college fest under ₹2,400">College Fest</button>
-            <button class="pill-btn preset-q" data-q="Goa trip cuban shirt with sandstone chinos under ₹2,500">Goa &amp; Resort</button>
-            <button class="pill-btn preset-q" data-q="Smart date night knit polo and pleated trouser under ₹2,400">Date Night</button>
-          </div>
-        </div>
-
-        <!-- Shop By Aesthetic / Visual Inspiration -->
-        <div class="inspo-panel">
-          <div class="inspo-head">
-            <span>SHOP BY VISUAL VIBE</span>
-            <label class="upload-inspo-lbl">
-              Upload Photo Inspo
+          <div class="hero-chips">
+            <button class="ghost-pill preset-q" data-q="I need a complete outfit for a college farewell under ₹2,500">Farewell &le; &#8377;2,500</button>
+            <button class="ghost-pill preset-q" data-q="Breathable black rooftop party outfit under ₹2,600">Rooftop Night</button>
+            <button class="ghost-pill preset-q" data-q="240gsm oversized streetwear cargo look for college fest under ₹2,400">Fest Cargo</button>
+            <button class="ghost-pill preset-q" data-q="Goa trip cuban shirt with sandstone chinos under ₹2,500">Goa Resort</button>
+            <label class="ghost-pill upload-pill">
+              &#128247; Match Photo
               <input id="inspoFileInput" type="file" accept="image/*" hidden />
             </label>
           </div>
-          <div class="inspo-cards">
-            <button class="inspo-card vs-btn" data-vs="ig_old_money">
-              <div class="inspo-swatch" style="background:linear-gradient(135deg,#172554,#F5F5F4);"></div>
-              <div>
-                <strong>Old Money Rooftop</strong>
-                <span>Ivory Knit + Navy Trouser</span>
-              </div>
-            </button>
-            <button class="inspo-card vs-btn" data-vs="fest_streetwear">
-              <div class="inspo-swatch" style="background:linear-gradient(135deg,#27272A,#3F6212);"></div>
-              <div>
-                <strong>Campus Fest Street</strong>
-                <span>240GSM Tee + Olive Cargo</span>
-              </div>
-            </button>
-            <button class="inspo-card vs-btn" data-vs="goa_cuban">
-              <div class="inspo-swatch" style="background:linear-gradient(135deg,#E7E2D8,#9A3412);"></div>
-              <div>
-                <strong>Goa Sunset Linen</strong>
-                <span>Ecru Cuban + Sand Chinos</span>
-              </div>
-            </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Editorial Vibe Carousel -->
+      <div class="block-head">
+        <div>
+          <span class="sub-kicker">SHOP BY AESTHETIC</span>
+          <h2>Curated Occasion Edits</h2>
+        </div>
+        <div class="carousel-arrows">
+          <button class="arrow-btn" id="vibePrev" aria-label="Scroll left">&#8592;</button>
+          <button class="arrow-btn" id="vibeNext" aria-label="Scroll right">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="h-scroll" id="vibeCarousel">
+        <button class="vibe-card vs-btn" data-vs="ig_old_money">
+          <div class="vibe-img-wrap"><img src="/assets/look_old_money.jpg" alt="Old Money Rooftop" /></div>
+          <div class="vibe-caption">
+            <strong>Old Money Rooftop</strong>
+            <span>Ivory Waffle Polo + Navy Trouser</span>
           </div>
-          <div id="stylistMetaLine" class="stylist-meta"></div>
-        </div>
+        </button>
+        <button class="vibe-card vs-btn" data-vs="fest_streetwear">
+          <div class="vibe-img-wrap"><img src="/assets/look_fest_street.jpg" alt="Campus Fest Street" /></div>
+          <div class="vibe-caption">
+            <strong>Campus Fest Street</strong>
+            <span>240GSM Heavy Tee + Olive Cargo</span>
+          </div>
+        </button>
+        <button class="vibe-card vs-btn" data-vs="goa_cuban">
+          <div class="vibe-img-wrap"><img src="/assets/look_goa_linen.jpg" alt="Goa Sunset Linen" /></div>
+          <div class="vibe-caption">
+            <strong>Goa Sunset Linen</strong>
+            <span>Ecru Cuban Shirt + Sand Chinos</span>
+          </div>
+        </button>
+        <button class="vibe-card" id="openDropsQuickBtn">
+          <div class="vibe-img-wrap"><img src="/assets/look_trial_pouch.jpg" alt="Try-2-Fit & Drop Club" /></div>
+          <div class="vibe-caption">
+            <strong>Try-2-Fit &amp; Drop Club</strong>
+            <span>2 Sizes at Door &middot; 14d Early Drops</span>
+          </div>
+        </button>
       </div>
 
-      <!-- Curated Complete Looks -->
-      <div class="section-head">
+      <!-- Styled Complete Outfits -->
+      <div class="block-head" style="margin-top:34px;">
         <div>
-          <span class="kicker">STYLED COMPLETE OUTFITS</span>
-          <h2>Ready-to-Wear Combinations in Your Size</h2>
+          <span class="sub-kicker" id="stylistMetaLine">STYLED FOR YOUR OCCASION</span>
+          <h2>Complete Looks In Your Size</h2>
         </div>
-        <div class="refine-bar">
-          <span class="pill-label">Refine:</span>
-          <button class="pill-btn light refine-q" data-add="olive">Olive Tones</button>
-          <button class="pill-btn light refine-q" data-add="linen">Linen Only</button>
-          <button class="pill-btn light refine-q" data-add="under 2300">Under &#8377;2,300</button>
-          <button class="pill-btn light refine-q" data-add="loafers">Add Footwear</button>
-          <button class="pill-btn light clear-vs" id="clearFiltersBtn">Reset</button>
+        <div class="refine-row">
+          <span class="muted-lbl">Refine:</span>
+          <button class="soft-pill refine-q" data-add="olive">Olive</button>
+          <button class="soft-pill refine-q" data-add="linen">Linen</button>
+          <button class="soft-pill refine-q" data-add="under 2300">Under &#8377;2,300</button>
+          <button class="soft-pill refine-q" data-add="loafers">+ Footwear</button>
+          <button class="soft-pill" id="clearFiltersBtn">Reset</button>
         </div>
       </div>
 
-      <div id="stylistResults" class="looks-grid"></div>
+      <div id="stylistResults" class="looks-row"></div>
 
-      <!-- Live Store Rack Catalog -->
-      <div class="section-head" style="margin-top:34px;">
+      <!-- Interactive Live Store Rack with Filters & Sliders -->
+      <div class="block-head" style="margin-top:42px;">
         <div>
-          <span class="kicker">IN-STOCK AT SELECTED STORE</span>
-          <h2 id="rackHeading">Browse Live Store Rack</h2>
+          <span class="sub-kicker">LIVE STORE INVENTORY</span>
+          <h2 id="rackHeading">In-Stock Now</h2>
         </div>
-        <div class="cat-tabs" id="catTabs">
-          <button class="cat-tab active" data-cat="all">All Pieces</button>
-          <button class="cat-tab" data-cat="top">Shirts &amp; Polos</button>
-          <button class="cat-tab" data-cat="bottom">Trousers &amp; Cargos</button>
-          <button class="cat-tab" data-cat="outerwear">Overshirts &amp; Jackets</button>
-          <button class="cat-tab" data-cat="footwear_acc">Footwear &amp; Accessories</button>
-          <button class="cat-tab" data-cat="drops">Thu 6 PM Drops</button>
+        <div class="cat-pills" id="catTabs">
+          <button class="cat-pill active" data-cat="all">All</button>
+          <button class="cat-pill" data-cat="top">Shirts &amp; Polos</button>
+          <button class="cat-pill" data-cat="bottom">Trousers &amp; Cargos</button>
+          <button class="cat-pill" data-cat="outerwear">Overshirts &amp; Jackets</button>
+          <button class="cat-pill" data-cat="footwear_acc">Footwear &amp; Acc.</button>
+          <button class="cat-pill" data-cat="drops">Early Drops</button>
         </div>
       </div>
 
-      <div id="catalogGrid" class="catalog-grid"></div>
+      <div class="filter-bar">
+        <div class="f-group">
+          <input id="rackSearchInput" type="text" placeholder="Filter by fabric, color, name..." />
+        </div>
+        <div class="f-group slider-group">
+          <label for="priceSlider">Max Price: <strong id="priceSliderVal">&#8377;2,500</strong></label>
+          <input id="priceSlider" type="range" min="700" max="2500" step="100" value="2500" />
+        </div>
+        <div class="f-group">
+          <select id="fitFilter">
+            <option value="all">All Fits</option>
+            <option value="Relaxed">Relaxed Fit</option>
+            <option value="Boxy">Boxy Fit</option>
+            <option value="Tailored">Tailored Fit</option>
+            <option value="Slim">Slim Fit</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <select id="sortSelect">
+            <option value="featured">Sort: Featured</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="drops">Early Drops First</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="product-grid"></div>
     </section>
 
     <!-- =========================================================
-         VIEW 2: SQUAD SHOPPING (GROUP STYLING ROOMS)
+         VIEW 2: SQUAD SHOPPING
          ========================================================= -->
-    <section id="tab-squad" class="view">
-      <div class="squad-hero">
+    <section id="tab-squad" class="tab-view">
+      <div class="squad-banner">
         <div>
-          <span class="kicker">COORDINATED GROUP SHOPPING</span>
-          <h1>Dress Your Whole Squad Together — Delivered in 60 Mins</h1>
-          <p class="hero-sub">
-            Planning a college farewell, fest, birthday, or Goa trip? Create a Squad Room, share the link on WhatsApp, let each friend pick their own size and budget, and let our AI curate non-identical coordinated looks.
+          <span class="sub-kicker">GROUP STYLING ROOM</span>
+          <h1>Shop Together, Coordinate Effortlessly</h1>
+          <p class="muted-p">
+            Create a Squad Room for a farewell, fest, birthday, or trip. Friends join via link, set their own size and budget, vote on looks, and receive everything together in 60 minutes.
           </p>
         </div>
-        <div class="squad-switcher">
-          <label for="squadRoomSelect">Active Squad Room</label>
-          <select id="squadRoomSelect" class="editorial-select"></select>
-          <button id="toggleCreateSquadBtn" class="btn-outline">+ New Squad Room</button>
+        <div class="squad-controls">
+          <select id="squadRoomSelect" class="clean-select" aria-label="Select Squad Room"></select>
+          <button id="toggleCreateSquadBtn" class="btn-outline">+ New Room</button>
+          <button id="addFriendToggleBtn" class="btn-solid">+ Add Friend</button>
         </div>
       </div>
 
-      <!-- Collapsible Create Room / Add Friend Drawer -->
-      <div id="createSquadPanel" class="editorial-panel hidden">
-        <div class="panel-grid">
+      <div id="createSquadPanel" class="drawer-panel hidden">
+        <div class="panel-2col">
           <div>
-            <h3>Start a New Squad Room</h3>
-            <div class="clean-form">
-              <div><label>Event Name</label><input id="newRoomTitle" type="text" value="Goa Trip Sunset Crew" /></div>
+            <h3>Create New Squad Room</h3>
+            <div class="form-2col">
+              <div><label>Event Title</label><input id="newRoomTitle" type="text" value="Goa Trip Sunset Crew" /></div>
               <div>
                 <label>Occasion</label>
                 <select id="newRoomOccasion">
@@ -185,138 +227,126 @@
                   <option value="fest">College Fest</option>
                   <option value="trip" selected>Goa / Weekend Trip</option>
                   <option value="birthday">Birthday Night</option>
-                  <option value="party">House / Rooftop Party</option>
+                  <option value="party">Rooftop Party</option>
                 </select>
               </div>
               <div>
-                <label>Group Palette</label>
+                <label>Color Palette</label>
                 <select id="newRoomPalette">
                   <option value="earth" selected>Earth Tones (Olive, Ecru, Rust)</option>
-                  <option value="monochrome">Monochrome (Black, Charcoal, White)</option>
+                  <option value="monochrome">Monochrome (Black, Charcoal, Ivory)</option>
                   <option value="smart_navy">Smart Navy &amp; Ivory</option>
                   <option value="street">Washed Streetwear</option>
                 </select>
               </div>
-              <div><label>Your Name (Host)</label><input id="newRoomHost" type="text" value="Ananya" /></div>
+              <div><label>Host Name</label><input id="newRoomHost" type="text" value="Ananya" /></div>
             </div>
-            <button id="createRoomBtn" class="btn-black" style="margin-top:12px;">Create Room &amp; Style Squad</button>
+            <button id="createRoomBtn" class="btn-solid" style="margin-top:12px;">Create &amp; Style Squad</button>
           </div>
-
           <div>
-            <h3>Add a Friend to This Room</h3>
-            <div class="clean-form">
-              <div><label>Friend's Name</label><input id="joinName" type="text" value="Siddharth" /></div>
-              <div><label>Shirt Size</label><select id="joinTopSize"><option>S</option><option>M</option><option selected>L</option><option>XL</option><option>XXL</option></select></div>
+            <h3>Join Current Room as Friend</h3>
+            <div class="form-2col">
+              <div><label>Friend Name</label><input id="joinName" type="text" value="Siddharth" /></div>
+              <div><label>Top Size</label><select id="joinTopSize"><option>S</option><option>M</option><option selected>L</option><option>XL</option><option>XXL</option></select></div>
               <div><label>Waist</label><select id="joinBotSize"><option>30</option><option selected>32</option><option>34</option><option>36</option></select></div>
               <div><label>Color Vibe</label><input id="joinColor" type="text" value="Olive / Relaxed" /></div>
-              <div><label>Max Budget (&#8377;)</label><input id="joinBudget" type="number" value="2600" /></div>
-              <div><label>Payment Preference</label><select id="joinPayMode"><option value="split_upi">Pay Own Share (Split UPI)</option><option value="host_consolidated">Host Pays</option></select></div>
+              <div><label>Budget (&#8377;)</label><input id="joinBudget" type="number" value="2600" /></div>
+              <div><label>Pay Mode</label><select id="joinPayMode"><option value="split_upi">Split UPI (Own Share)</option><option value="host_consolidated">Host Consolidated</option></select></div>
             </div>
-            <button id="joinRoomBtn" class="btn-outline" style="margin-top:12px;">Add Friend &amp; Coordinate Looks</button>
+            <button id="joinRoomBtn" class="btn-outline" style="margin-top:12px;">Join &amp; Assign Coordinated Look</button>
           </div>
         </div>
       </div>
 
-      <!-- Active Squad Room Workspace -->
-      <div class="squad-room-bar">
+      <div class="squad-toolbar">
         <div>
           <h2 id="squadHeaderTitle">TechFest Farewell Afterparty</h2>
-          <div id="squadSummaryBar" class="squad-meta-line"></div>
+          <p id="squadSummaryBar" class="muted-p"></p>
         </div>
-        <div class="squad-actions">
-          <button id="copyShareBtn" class="btn-outline">Copy Invite Link</button>
-          <button id="addFriendToggleBtn" class="btn-outline">+ Add Friend</button>
-          <button id="solveSquadBtn" class="btn-outline">Re-Coordinate Looks</button>
-          <button id="checkoutSquadBtn" class="btn-black">Order Squad Looks (60m)</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="copyShareBtn" class="btn-outline">Copy Share Link</button>
+          <button id="solveSquadBtn" class="btn-outline">Re-Coordinate All</button>
+          <button id="checkoutSquadBtn" class="btn-solid">Order Whole Squad (60m)</button>
         </div>
       </div>
 
-      <div id="shareUrlBanner" class="invite-strip"></div>
-      <div id="squadGrid" class="squad-cards-grid"></div>
+      <div id="shareUrlBanner" class="notice-strip"></div>
+      <div id="squadGrid" class="squad-grid"></div>
       <div id="squadCheckoutResult"></div>
     </section>
 
     <!-- =========================================================
-         VIEW 3: SNITCH MIRROR (LENSKART-INSPIRED VIRTUAL TRY-ON)
+         VIEW 3: SNITCH MIRROR (VIRTUAL TRY-ON)
          ========================================================= -->
-    <section id="tab-vton" class="view">
-      <div class="section-head">
+    <section id="tab-vton" class="tab-view">
+      <div class="block-head">
         <div>
-          <span class="kicker">LENSKART-INSPIRED VISUAL TRY-ON</span>
-          <h1>Snitch Mirror: Preview Outfits On Your Own Photo</h1>
-          <p class="hero-sub">Upload a full-length photo or choose a studio model, switch shirts, overshirts, and trousers, and compare two looks side-by-side before ordering.</p>
+          <span class="sub-kicker">SNITCH MIRROR &middot; VIRTUAL OUTFIT STUDIO</span>
+          <h1>Preview Complete Outfits On Your Photo</h1>
+          <p class="muted-p">Choose a studio model or upload a full-length photo, swap shirts, overshirts, and trousers, and compare two looks side-by-side.</p>
         </div>
       </div>
 
-      <div class="vton-studio">
-        <!-- Left Studio Controls -->
-        <div class="studio-controls">
-          <div class="control-block">
-            <h3>1. Your Photo or Studio Model</h3>
-            <label class="file-drop">
-              <span>Upload Full-Length Photo (JPG / PNG)</span>
-              <input id="vtonFileInput" type="file" accept="image/*" hidden />
-            </label>
-            <div style="margin-top:10px;">
-              <label class="field-lbl">Or try on a studio model</label>
-              <select id="vtonSampleSelect" class="editorial-select full">
-                <option value="Studio Model — Athletic Fit (5'10&quot;)">Studio Model — Athletic (5'10")</option>
-                <option value="Studio Model — Medium Build (5'9&quot;)">Studio Model — Medium (5'9")</option>
-                <option value="Studio Model — Deep Tone Tall (6'0&quot;)">Studio Model — Tall (6'0")</option>
-              </select>
-            </div>
-            <div class="consent-card">
-              <label class="consent-row">
-                <input type="checkbox" id="dpdpConsent" checked />
-                <span><strong>Privacy Consent (DPDP):</strong> Use my photo only for this session preview (auto-deleted in 24 hrs, never used for AI training).</span>
+      <div class="vton-layout">
+        <div class="vton-sidebar">
+          <div class="panel-card">
+            <h3>1. Base Model or Your Photo</h3>
+            <div class="model-thumbs">
+              <button class="model-pick active" data-model="Studio Model — Athletic Fit (5'10&quot;)">
+                <img src="/assets/vton_model_1.jpg" alt="Athletic Studio Model" />
+                <span>Model 1</span>
+              </button>
+              <button class="model-pick" data-model="Studio Model — Medium Build (5'9&quot;)">
+                <img src="/assets/vton_model_2.jpg" alt="Medium Studio Model" />
+                <span>Model 2</span>
+              </button>
+              <label class="model-pick upload-tile">
+                <span>+ Upload<br/>Your Photo</span>
+                <input id="vtonFileInput" type="file" accept="image/*" hidden />
               </label>
-              <button id="dpdpPurgeBtn" class="text-danger-btn">Delete my uploaded photos now</button>
+            </div>
+            <div class="privacy-box">
+              <label style="display:flex; gap:8px; align-items:flex-start; cursor:pointer;">
+                <input type="checkbox" id="dpdpConsent" checked />
+                <span><strong>Photo Privacy (DPDP):</strong> Used only for session preview; auto-purged in 24 hrs; zero AI training.</span>
+              </label>
+              <button id="dpdpPurgeBtn" class="link-danger">Delete uploaded photos now</button>
             </div>
           </div>
 
-          <div class="control-block">
-            <h3>2. Mix &amp; Match Pieces</h3>
-            <div class="stack-fields">
-              <div>
-                <label class="field-lbl">Shirt / Polo</label>
-                <select id="vtonTopSelect" class="editorial-select full"></select>
-              </div>
-              <div>
-                <label class="field-lbl">Trouser / Cargo</label>
-                <select id="vtonBotSelect" class="editorial-select full"></select>
-              </div>
-              <div>
-                <label class="field-lbl">Overshirt / Jacket Layer (Optional)</label>
-                <select id="vtonOutSelect" class="editorial-select full"></select>
-              </div>
+          <div class="panel-card">
+            <h3>2. Select Garments</h3>
+            <div class="stack-ctrl">
+              <div><label class="ctrl-lbl">Primary Shirt / Polo</label><select id="vtonTopSelect" class="clean-select full"></select></div>
+              <div><label class="ctrl-lbl">Trouser / Cargo</label><select id="vtonBotSelect" class="clean-select full"></select></div>
+              <div><label class="ctrl-lbl">Overshirt / Jacket Layer</label><select id="vtonOutSelect" class="clean-select full"></select></div>
             </div>
-            <div style="display:flex; gap:10px; margin-top:14px;">
-              <button id="renderVtonBtn" class="btn-black" style="flex:1;">Preview On Me</button>
-              <button id="saveLookBBtn" class="btn-outline">Pin as Look B</button>
+            <div style="display:flex; gap:8px; margin-top:14px;">
+              <button id="renderVtonBtn" class="btn-solid" style="flex:1;">Preview On Model</button>
+              <button id="saveLookBBtn" class="btn-outline">Pin Look B</button>
             </div>
             <button id="vtonAddToBagBtn" class="btn-outline" style="width:100%; margin-top:8px;">Add This Look to Bag</button>
           </div>
 
-          <div class="honesty-note">
-            <strong>Visual Preview vs. Physical Fit:</strong> Snitch Mirror shows how colors, silhouettes, and layers look together on your photo. It does <em>not</em> measure your body or guarantee size from an image — your size confidence is backed by your <strong>1P Fit Vault</strong> and <strong>free Try-2-Fit backup sizing</strong> at your doorstep.
+          <div class="disclaimer-box">
+            <strong>Visual Preview Only:</strong> Snitch Mirror previews color, styling, and drape — it never estimates body measurements or guarantees size from an image. Physical fit confidence is backed by your <strong>Fit Vault</strong> and free <strong>Try-2-Fit</strong> backup sizing.
           </div>
         </div>
 
-        <!-- Right Side-by-Side Comparison -->
-        <div class="studio-stage">
-          <div class="compare-grid">
-            <div class="stage-card">
-              <div class="stage-label">LOOK A &bull; LIVE PREVIEW</div>
-              <div id="vtonPreviewA" class="stage-canvas">Click "Preview On Me" to render outfit</div>
-              <div id="vtonMetaA" class="stage-caption"></div>
+        <div class="vton-stage">
+          <div class="vton-pair">
+            <div class="vton-box">
+              <div class="stage-tag">LOOK A &middot; CURRENT</div>
+              <div id="vtonPreviewA" class="vton-canvas">Select pieces and click Preview On Model</div>
+              <div id="vtonMetaA" class="vton-cap"></div>
             </div>
-            <div class="stage-card">
-              <div class="stage-label">LOOK B &bull; PINNED COMPARE</div>
-              <div id="vtonPreviewB" class="stage-canvas">Pin Look A to compare two outfits side-by-side</div>
-              <div id="vtonMetaB" class="stage-caption"></div>
+            <div class="vton-box">
+              <div class="stage-tag">LOOK B &middot; PINNED COMPARE</div>
+              <div id="vtonPreviewB" class="vton-canvas">Pin Look A to compare another outfit</div>
+              <div id="vtonMetaB" class="vton-cap"></div>
             </div>
           </div>
-          <div id="vtonStatusStrip" class="stage-footnote"></div>
+          <div id="vtonStatusStrip" class="muted-p" style="margin-top:10px;"></div>
         </div>
       </div>
     </section>
@@ -324,118 +354,122 @@
     <!-- =========================================================
          VIEW 4: DROP CLUB, QR STYLE PASS & LIVE 60-MIN ORDERS
          ========================================================= -->
-    <section id="tab-drops" class="view">
-      <div class="grid-3-editorial">
-        <!-- Col 1: Thu 6 PM Drop Club -->
-        <div class="editorial-card">
-          <span class="kicker">DIRECT-ONLY ACCESS &bull; 14 DAYS EARLY</span>
+    <section id="tab-drops" class="tab-view">
+      <div class="drops-grid">
+        <div class="panel-card">
+          <span class="sub-kicker">14 DAYS BEFORE Q-COMMERCE</span>
           <h2>Thursday 6 PM Drop Club</h2>
-          <p class="muted-copy">Fresh drops land on Snitch Now &amp; EBOs 14 days before quick-commerce apps — full-price style freshness without discount wars.</p>
-          <div id="dropClubList" class="drop-stack"></div>
+          <p class="muted-p">Direct-only new arrivals stocked at your nearest store — zero deep discounting.</p>
+          <div id="dropClubList" class="scroll-list"></div>
         </div>
 
-        <!-- Col 2: In-Bag QR Style Pass -->
-        <div class="editorial-card">
-          <span class="kicker">BLINKIT &amp; ZEPTO CO-OPETITION</span>
+        <div class="panel-card">
+          <span class="sub-kicker">BLINKIT &amp; ZEPTO PARTNER BRIDGE</span>
           <h2>In-Bag QR "Style Pass"</h2>
-          <p class="muted-copy">Customers buying basics on Blinkit or Zepto find a woven hangtag inside their bag inviting them to unlock AI styling, Squad Rooms &amp; Early Drops.</p>
-          <div class="hangtag-preview">
-            <div class="hangtag-qr">QR</div>
-            <div>
-              <div class="hangtag-title">SNITCH STYLE PASS</div>
-              <div class="hangtag-sub">Scan for 1P Fit Vault, AI Stylist &amp; 14-Day Early Drop Access</div>
+          <p class="muted-p">Every Q-Commerce basics pack includes a woven QR hangtag bringing customers into Snitch Now for full looks &amp; early drops.</p>
+          <div class="qr-visual-card">
+            <img src="/assets/look_trial_pouch.jpg" alt="Snitch Trial Bag & Hangtag" />
+            <div class="qr-visual-overlay">
+              <strong>SNITCH STYLE PASS</strong>
+              <span>Scan to unlock Fit Vault &amp; 14-Day Early Drops</span>
             </div>
           </div>
           <div style="display:flex; gap:8px; margin-top:12px;">
-            <button class="btn-black qr-scan-btn" data-partner="Blinkit" style="flex:1;">Simulate Blinkit Scan</button>
+            <button class="btn-solid qr-scan-btn" data-partner="Blinkit" style="flex:1;">Simulate Blinkit Scan</button>
             <button class="btn-outline qr-scan-btn" data-partner="Zepto" style="flex:1;">Simulate Zepto Scan</button>
           </div>
-          <div id="qrScanResult" class="soft-banner"></div>
+          <div id="qrScanResult" class="notice-strip" style="margin-top:10px;"></div>
         </div>
 
-        <!-- Col 3: Live 60-Min Orders & Try-2-Fit Settlement -->
-        <div class="editorial-card">
-          <span class="kicker">7-MIN DOORSTEP TRIAL &bull; UPI PRE-AUTH</span>
-          <h2>Your 60-Min Orders</h2>
-          <p class="muted-copy">Orders &ge; &#8377;1,499 include a free adjacent backup size. Settle only what you keep after trying at your door.</p>
-          <div id="ordersList" class="orders-list"></div>
+        <div class="panel-card">
+          <span class="sub-kicker">60-MIN TRACKER &amp; TRY-2-FIT</span>
+          <h2>Your Express Orders</h2>
+          <p class="muted-p">Track fulfillment stages live, settle your 7-minute doorstep trial, and restock rejected sizes back to the store.</p>
+          <div id="ordersList" class="scroll-list"></div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         VIEW 5: STRATEGY & IMPACT (EVALUATOR / PM CONSOLE)
+         VIEW 5: STRATEGY & IMPACT CONSOLE (EVALUATOR VIEW)
          ========================================================= -->
-    <section id="tab-strategy" class="view">
-      <div class="section-head">
+    <section id="tab-strategy" class="tab-view">
+      <div class="block-head">
         <div>
-          <span class="kicker">EVALUATOR &amp; BUSINESS STRATEGY CONSOLE</span>
-          <h1>12-Month Share Target, Guardrails &amp; Live Store Ops</h1>
-          <p class="hero-sub">Real-time SQLite metrics alongside operational controls (Reserve-1 Stock Guard and Monsoon Rain-Shield) from the 12-page proposal.</p>
+          <span class="sub-kicker">PM &amp; JUDGE EVALUATION CONSOLE</span>
+          <h1>12-Month Share Target, Guardrails &amp; Store Ops</h1>
+          <p class="muted-p">Real-time SQLite database activity combined with operational controls from the 12-page business &amp; AI proposal.</p>
         </div>
-        <div class="ops-controls">
-          <label class="ops-toggle">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label class="ops-check">
             <input type="checkbox" id="reserveOneToggle" checked />
             <span>Reserve-1 Stock Guard (Hide qty &le; 1)</span>
           </label>
-          <button id="monsoonToggleBtn" class="btn-outline">Toggle Monsoon Rain-Shield (4km &harr; 2.5km)</button>
+          <button id="monsoonToggleBtn" class="btn-outline">Toggle Monsoon Shield (4km &harr; 2.5km)</button>
         </div>
       </div>
 
-      <div id="monsoonInfo" class="soft-banner" style="margin-bottom:14px;"></div>
-      <div class="kpi-grid" id="execKpiRow"></div>
-
-      <div class="grid-2-editorial" style="margin-top:16px;">
-        <div class="editorial-card">
-          <span class="kicker">NORTH STAR &amp; Q-COMM CO-OPETITION</span>
+      <div id="monsoonInfo" class="notice-strip"></div>
+      <div class="kpi-row" id="execKpiRow"></div>
+      <div class="panel-2col" style="margin-top:18px;">
+        <div class="panel-card">
+          <span class="sub-kicker">NORTH STAR &amp; Q-COMM CO-OPETITION</span>
           <h2>12-Month Share Ramp (15.0% &rarr; 42.5%)</h2>
           <div id="execRampChart" style="margin-top:12px;"></div>
         </div>
-        <div class="editorial-card">
-          <span class="kicker">4.27X CM2 &amp; &#8377;30 CR BUDGET CAP</span>
-          <h2>Capital Allocation &amp; Unit Economics</h2>
+        <div class="panel-card">
+          <span class="sub-kicker">4.27X CM2 &amp; &#8377;30 CR BUDGET CAP</span>
+          <h2>Budget Allocation &amp; Unit Economics</h2>
           <div id="execBudgetAndCm2" style="margin-top:12px;"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- =========================================================
-       SLIDE-OVER SHOPPING BAG & TRY-2-FIT CHECKOUT DRAWER
-       ========================================================= -->
-  <div id="bagBackdrop" class="drawer-backdrop hidden"></div>
-  <aside id="bagDrawer" class="bag-drawer hidden" aria-label="Shopping Bag">
-    <div class="drawer-head">
-      <div>
-        <span class="kicker">60-MIN EXPRESS BAG</span>
-        <h2>Your Snitch Bag</h2>
-      </div>
-      <button id="bagCloseBtn" class="close-x" aria-label="Close bag">&times;</button>
-    </div>
-
-    <div id="bagItemsWrap" class="bag-items"></div>
-
-    <div class="drawer-footer">
-      <div id="try2FitBox" class="try2fit-box"></div>
-      <div id="bagSummary" class="bag-summary"></div>
-      <button id="placeOrderBtn" class="btn-black full-btn">Authorize UPI &amp; Dispatch (60 Mins)</button>
-    </div>
-  </aside>
-
-  <!-- FIT VAULT MODAL -->
-  <div id="fitModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="drawer-head">
-        <div>
-          <span class="kicker">1P SIZE-TWIN PROFILE</span>
-          <h2>Aarav's Fit Vault</h2>
-        </div>
-        <button id="fitModalClose" class="close-x">&times;</button>
-      </div>
-      <div id="fitModalBody" style="margin-top:10px;"></div>
+  <!-- QUICK-VIEW PRODUCT MODAL -->
+  <div id="quickViewModal" class="modal-backdrop hidden">
+    <div class="quickview-card">
+      <button id="qvCloseBtn" class="x-close" aria-label="Close">&times;</button>
+      <div id="qvBody"></div>
     </div>
   </div>
 
+  <!-- SLIDE-OVER WISHLIST DRAWER -->
+  <div id="wishBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="wishDrawer" class="side-drawer hidden" aria-label="Wishlist">
+    <div class="drawer-head">
+      <div><span class="sub-kicker">SAVED FOR TONIGHT</span><h2>Your Wishlist</h2></div>
+      <button id="wishCloseBtn" class="x-close">&times;</button>
+    </div>
+    <div id="wishItemsWrap" class="drawer-scroll"></div>
+  </aside>
+
+  <!-- SLIDE-OVER SHOPPING BAG & TRY-2-FIT DRAWER -->
+  <div id="bagBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="bagDrawer" class="side-drawer hidden" aria-label="Shopping Bag">
+    <div class="drawer-head">
+      <div><span class="sub-kicker">60-MIN EXPRESS BAG</span><h2>Your Snitch Bag</h2></div>
+      <button id="bagCloseBtn" class="x-close">&times;</button>
+    </div>
+    <div id="bagItemsWrap" class="drawer-scroll"></div>
+    <div class="drawer-foot">
+      <div id="try2FitBox" class="try2fit-card"></div>
+      <div id="bagSummary" class="bag-totals"></div>
+      <button id="placeOrderBtn" class="btn-solid full-w">Authorize UPI &amp; Dispatch (60 Mins)</button>
+    </div>
+  </aside>
+
+  <!-- EDITABLE FIT VAULT MODAL -->
+  <div id="fitModal" class="modal-backdrop hidden">
+    <div class="quickview-card" style="width:440px;">
+      <button id="fitModalClose" class="x-close">&times;</button>
+      <span class="sub-kicker">1P SIZE-TWIN PROFILE</span>
+      <h2>Edit Your Fit Vault</h2>
+      <div id="fitModalBody" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <button id="scrollTopBtn" class="scroll-top-btn hidden" title="Back to top">&#8593;</button>
   <div id="toast" class="toast"></div>
   <script type="module" src="/app.js"></script>
 </body>

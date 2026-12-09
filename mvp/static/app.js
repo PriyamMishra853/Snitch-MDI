@@ -1,5 +1,4 @@
-/* Snitch Now 2.0 — Consumer Fashion Editorial Storefront Controller */
-import { renderGarmentSVG } from "/garments.js";
+/* Snitch Now 2.0 — Interactive Fashion Storefront Controller */
 
 const state = {
   hubs: [],
@@ -8,23 +7,25 @@ const state = {
   visualPreset: "",
   catalog: [],
   activeCat: "all",
-  selectedSizes: {}, // sku_id -> size
-  bag: [],           // [{sku_id, name, category, color_hex, color_name, size, price}]
+  rackQuery: "",
+  maxPrice: 2500,
+  fitFilter: "all",
+  sortBy: "featured",
+  wishlist: JSON.parse(localStorage.getItem("snitch_wishlist") || "[]"),
+  bag: [],
   try2FitEnabled: true,
   backupSizeChoice: "",
   activeRoomCode: "TECHFEST-26",
   vtonPhotoB64: null,
+  vtonSampleModel: "Studio Model — Athletic Fit (5'10\")",
   lastVtonA: null,
   fitProfile: null,
 };
 
 async function api(url, opts = {}) {
-  const res = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
-    ...opts,
-  });
+  const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  if (!res.ok) throw new Error(data.error || "Request failed");
   return data;
 }
 
@@ -32,12 +33,12 @@ function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 3200);
+  setTimeout(() => el.classList.remove("show"), 3000);
 }
 
 function switchTab(tabId) {
-  document.querySelectorAll(".nav-link").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
-  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `tab-${tabId}`));
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === `tab-${tabId}`));
   if (tabId === "squad") loadSquadDetail(state.activeRoomCode);
   if (tabId === "drops") { loadCatalogAndDrops(); loadOrders(); }
   if (tabId === "strategy") loadMetrics();
@@ -55,17 +56,22 @@ function closeBag() {
   document.getElementById("bagDrawer").classList.add("hidden");
 }
 
-async function init() {
-  const params = new URLSearchParams(window.location.search);
-  const qSquad = params.get("squad");
+function openWishlist() {
+  renderWishlistDrawer();
+  document.getElementById("wishBackdrop").classList.remove("hidden");
+  document.getElementById("wishDrawer").classList.remove("hidden");
+}
 
-  document.querySelectorAll(".nav-link").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-  document.getElementById("brandHome").addEventListener("click", (e) => {
-    e.preventDefault();
-    switchTab("shop");
-  });
+function closeWishlist() {
+  document.getElementById("wishBackdrop").classList.add("hidden");
+  document.getElementById("wishDrawer").classList.add("hidden");
+}
+
+async function init() {
+  const qSquad = new URLSearchParams(window.location.search).get("squad");
+
+  document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  document.getElementById("brandHome").addEventListener("click", (e) => { e.preventDefault(); switchTab("shop"); });
 
   await loadHubs();
   await loadFitVault();
@@ -78,12 +84,14 @@ async function init() {
   }
 
   bindEvents();
+  updateWishlistBadge();
   await runStylistQuery();
   await loadOrders();
   await loadMetrics();
 }
 
 function bindEvents() {
+  // Store & Ops
   document.getElementById("hubSelect").addEventListener("change", async (e) => {
     state.activeHubId = e.target.value;
     updateHubBar();
@@ -98,21 +106,25 @@ function bindEvents() {
     showToast(state.reserveOne ? "Reserve-1 Guard active (qty <= 1 hidden)" : "Reserve-1 Guard disabled");
   });
 
-  // Shop & Style
+  // Scroll & Carousel Arrows
+  const vibeTrack = document.getElementById("vibeCarousel");
+  document.getElementById("vibePrev").addEventListener("click", () => vibeTrack.scrollBy({ left: -320, behavior: "smooth" }));
+  document.getElementById("vibeNext").addEventListener("click", () => vibeTrack.scrollBy({ left: 320, behavior: "smooth" }));
+  document.getElementById("openDropsQuickBtn").addEventListener("click", () => switchTab("drops"));
+
+  const scrollBtn = document.getElementById("scrollTopBtn");
+  window.addEventListener("scroll", () => scrollBtn.classList.toggle("hidden", window.scrollY < 320));
+  scrollBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  // Stylist & Inspo
   document.getElementById("stylistRunBtn").addEventListener("click", runStylistQuery);
-  document.getElementById("stylistInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") runStylistQuery();
-  });
+  document.getElementById("stylistInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runStylistQuery(); });
   document.querySelectorAll(".preset-q").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.getElementById("stylistInput").value = b.dataset.q;
-      runStylistQuery();
-    });
+    b.addEventListener("click", () => { document.getElementById("stylistInput").value = b.dataset.q; runStylistQuery(); });
   });
   document.querySelectorAll(".vs-btn").forEach((b) => {
     b.addEventListener("click", () => {
-      const same = state.visualPreset === b.dataset.vs;
-      state.visualPreset = same ? "" : b.dataset.vs;
+      state.visualPreset = state.visualPreset === b.dataset.vs ? "" : b.dataset.vs;
       document.querySelectorAll(".vs-btn").forEach((x) => x.classList.toggle("active-vs", x.dataset.vs === state.visualPreset));
       runStylistQuery();
     });
@@ -120,11 +132,10 @@ function bindEvents() {
   document.getElementById("inspoFileInput").addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    // Map uploaded photo filename or default to aesthetic search query
     const fn = file.name.toLowerCase();
-    state.visualPreset = fn.includes("cargo") || fn.includes("street") ? "fest_streetwear" : (fn.includes("goa") || fn.includes("linen") ? "goa_cuban" : "ig_old_money");
+    state.visualPreset = fn.includes("cargo") ? "fest_streetwear" : (fn.includes("linen") || fn.includes("goa") ? "goa_cuban" : "ig_old_money");
     document.querySelectorAll(".vs-btn").forEach((x) => x.classList.toggle("active-vs", x.dataset.vs === state.visualPreset));
-    showToast(`Matched style inspiration from "${file.name}" against live store stock!`);
+    showToast(`Matched style vibe from "${file.name}"`);
     runStylistQuery();
   });
   document.querySelectorAll(".refine-q").forEach((b) => {
@@ -141,38 +152,44 @@ function bindEvents() {
     runStylistQuery();
   });
 
-  // Catalog Category Tabs
-  document.querySelectorAll(".cat-tab").forEach((t) => {
+  // Store Rack Live Filters & Price Slider
+  document.querySelectorAll(".cat-pill").forEach((t) => {
     t.addEventListener("click", () => {
       state.activeCat = t.dataset.cat;
-      document.querySelectorAll(".cat-tab").forEach((x) => x.classList.toggle("active", x === t));
+      document.querySelectorAll(".cat-pill").forEach((x) => x.classList.toggle("active", x === t));
       renderCatalogGrid();
     });
   });
+  document.getElementById("rackSearchInput").addEventListener("input", (e) => {
+    state.rackQuery = e.target.value.toLowerCase();
+    renderCatalogGrid();
+  });
+  document.getElementById("priceSlider").addEventListener("input", (e) => {
+    state.maxPrice = Number(e.target.value);
+    document.getElementById("priceSliderVal").textContent = `₹${state.maxPrice.toLocaleString()}`;
+    renderCatalogGrid();
+  });
+  document.getElementById("fitFilter").addEventListener("change", (e) => { state.fitFilter = e.target.value; renderCatalogGrid(); });
+  document.getElementById("sortSelect").addEventListener("change", (e) => { state.sortBy = e.target.value; renderCatalogGrid(); });
 
-  // Bag Drawer & Fit Vault Modal
+  // Bag, Wishlist, QuickView, FitVault Modals
   document.getElementById("bagOpenBtn").addEventListener("click", openBag);
   document.getElementById("bagCloseBtn").addEventListener("click", closeBag);
   document.getElementById("bagBackdrop").addEventListener("click", closeBag);
   document.getElementById("placeOrderBtn").addEventListener("click", placeBagOrder);
 
-  document.getElementById("fitProfileBtn").addEventListener("click", () => {
-    document.getElementById("fitModal").classList.remove("hidden");
-  });
-  document.getElementById("fitModalClose").addEventListener("click", () => {
-    document.getElementById("fitModal").classList.add("hidden");
-  });
+  document.getElementById("wishlistOpenBtn").addEventListener("click", openWishlist);
+  document.getElementById("wishCloseBtn").addEventListener("click", closeWishlist);
+  document.getElementById("wishBackdrop").addEventListener("click", closeWishlist);
+
+  document.getElementById("qvCloseBtn").addEventListener("click", () => document.getElementById("quickViewModal").classList.add("hidden"));
+  document.getElementById("fitProfileBtn").addEventListener("click", () => document.getElementById("fitModal").classList.remove("hidden"));
+  document.getElementById("fitModalClose").addEventListener("click", () => document.getElementById("fitModal").classList.add("hidden"));
 
   // Squad Shopping
-  document.getElementById("squadRoomSelect").addEventListener("change", (e) => {
-    state.activeRoomCode = e.target.value;
-    loadSquadDetail(state.activeRoomCode);
-  });
-  const toggleSquadDrawer = () => document.getElementById("createSquadPanel").classList.toggle("hidden");
-  document.getElementById("toggleCreateSquadBtn").addEventListener("click", toggleSquadDrawer);
-  document.getElementById("addFriendToggleBtn").addEventListener("click", () => {
-    document.getElementById("createSquadPanel").classList.remove("hidden");
-  });
+  document.getElementById("squadRoomSelect").addEventListener("change", (e) => { state.activeRoomCode = e.target.value; loadSquadDetail(state.activeRoomCode); });
+  document.getElementById("toggleCreateSquadBtn").addEventListener("click", () => document.getElementById("createSquadPanel").classList.toggle("hidden"));
+  document.getElementById("addFriendToggleBtn").addEventListener("click", () => document.getElementById("createSquadPanel").classList.remove("hidden"));
   document.getElementById("createRoomBtn").addEventListener("click", createSquadRoom);
   document.getElementById("joinRoomBtn").addEventListener("click", joinSquadRoom);
   document.getElementById("solveSquadBtn").addEventListener("click", () => solveSquad(state.activeRoomCode));
@@ -180,29 +197,32 @@ function bindEvents() {
   document.getElementById("copyShareBtn").addEventListener("click", () => {
     const link = `${window.location.origin}/?squad=${state.activeRoomCode}`;
     navigator.clipboard?.writeText(link).catch(() => {});
-    showToast(`Invite link copied! Open ${link} in another tab.`);
+    showToast(`Copied invite link: ${link}`);
   });
 
   // VTON
+  document.querySelectorAll(".model-pick[data-model]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.vtonSampleModel = btn.dataset.model;
+      state.vtonPhotoB64 = null;
+      document.querySelectorAll(".model-pick").forEach((x) => x.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
   document.getElementById("vtonFileInput").addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      state.vtonPhotoB64 = reader.result;
-      showToast("Full-length photo loaded for Snitch Mirror preview.");
-    };
-    reader.readAsDataURL(file);
+    const r = new FileReader();
+    r.onload = () => { state.vtonPhotoB64 = r.result; showToast("Your photo is ready — click Preview On Model"); };
+    r.readAsDataURL(file);
   });
   document.getElementById("renderVtonBtn").addEventListener("click", renderVton);
   document.getElementById("saveLookBBtn").addEventListener("click", pinLookB);
   document.getElementById("dpdpPurgeBtn").addEventListener("click", purgeVton);
   document.getElementById("vtonAddToBagBtn").addEventListener("click", addVtonLookToBag);
 
-  // Ops & Strategy
-  document.querySelectorAll(".qr-scan-btn").forEach((b) => {
-    b.addEventListener("click", () => scanQrBridge(b.dataset.partner));
-  });
+  // Ops
+  document.querySelectorAll(".qr-scan-btn").forEach((b) => b.addEventListener("click", () => scanQrBridge(b.dataset.partner)));
   document.getElementById("monsoonToggleBtn").addEventListener("click", toggleMonsoon);
 }
 
@@ -220,35 +240,46 @@ function updateHubBar() {
   const hub = state.hubs.find((h) => h.hub_id === state.activeHubId) || state.hubs[0];
   if (!hub) return;
   const eta = hub.base_eta_mins + (hub.monsoon_active ? 12 : 0);
-  const badge = document.getElementById("hubEtaBadge");
-  badge.textContent = hub.monsoon_active ? `${eta} min (Rain)` : `${eta} min`;
-  badge.className = hub.monsoon_active ? "eta-tag rain" : "eta-tag";
-  document.getElementById("rackHeading").textContent = `Browse Live Store Rack — ${hub.name}`;
+  const b = document.getElementById("hubEtaBadge");
+  b.textContent = hub.monsoon_active ? `${eta}m (Rain)` : `${eta}m`;
+  b.className = hub.monsoon_active ? "eta-chip rain" : "eta-chip";
+  document.getElementById("rackHeading").textContent = `In-Stock at ${hub.name}`;
   const mInfo = document.getElementById("monsoonInfo");
-  if (mInfo) {
-    mInfo.innerHTML = `<strong>Active Hub:</strong> ${hub.name} (${hub.city}) &bull; <strong>Delivery Radius:</strong> ${hub.radius_km} km &bull; <strong>Live ETA:</strong> ${eta} mins &bull; <strong>Rain-Shield:</strong> ${hub.monsoon_active ? "ACTIVE (2.5 km)" : "Normal (4.0 km)"}`;
-  }
+  if (mInfo) mInfo.innerHTML = `<strong>Hub:</strong> ${hub.name} (${hub.city}) &middot; <strong>Radius:</strong> ${hub.radius_km} km &middot; <strong>Live ETA:</strong> ${eta} mins &middot; <strong>Rain-Shield:</strong> ${hub.monsoon_active ? "ACTIVE (2.5 km)" : "Normal (4.0 km)"}`;
 }
 
 async function loadFitVault() {
   const data = await api("/api/fit-vault");
   state.fitProfile = data.profile;
-  if (data.profile) {
-    document.getElementById("fitVaultChip").textContent = `Fit Vault: ${data.profile.slim_top_size}/${data.profile.relaxed_top_size} • ${data.profile.bottom_waist}`;
-    document.getElementById("fitModalBody").innerHTML = `
-      <p class="muted-copy" style="margin-bottom:10px;">Your saved 1P sizing learned from past kept orders and Try-2-Fit selections:</p>
-      <div class="soft-banner">
-        <div><strong>Relaxed / Linen Shirts:</strong> Size ${data.profile.relaxed_top_size}</div>
-        <div><strong>Slim / Tailored Shirts:</strong> Size ${data.profile.slim_top_size}</div>
-        <div><strong>Korean &amp; Cargo Trousers:</strong> Waist ${data.profile.bottom_waist}</div>
-        <div><strong>Owned Closet Match:</strong> Olive Parachute Cargo (32)</div>
-      </div>
-      <p class="muted-copy" style="margin-top:10px;">Photo Privacy Consent: <strong>${data.profile.dpdp_photo_consent ? "Opted In (24h Auto-Purge)" : "Not Stored"}</strong></p>
-    `;
-  }
+  if (!data.profile) return;
+  const p = data.profile;
+  document.getElementById("fitVaultChip").textContent = `Fit: ${p.slim_top_size}/${p.relaxed_top_size} · ${p.bottom_waist}`;
+  document.getElementById("fitModalBody").innerHTML = `
+    <p class="muted-p">Update your 1P Fit Vault sizes — our AI Stylist adapts recommendations immediately:</p>
+    <div class="form-2col">
+      <div><label>Relaxed / Linen Top</label><select id="fvRelaxed">${["S","M","L","XL","XXL"].map(s=>`<option ${s===p.relaxed_top_size?"selected":""}>${s}</option>`).join("")}</select></div>
+      <div><label>Slim / Tailored Top</label><select id="fvSlim">${["S","M","L","XL","XXL"].map(s=>`<option ${s===p.slim_top_size?"selected":""}>${s}</option>`).join("")}</select></div>
+      <div><label>Trouser Waist</label><select id="fvWaist">${["30","32","34","36"].map(s=>`<option ${s===p.bottom_waist?"selected":""}>${s}</option>`).join("")}</select></div>
+    </div>
+    <button id="saveFitVaultBtn" class="btn-solid" style="width:100%; margin-top:14px;">Save Fit Profile</button>
+  `;
+  document.getElementById("saveFitVaultBtn").addEventListener("click", async () => {
+    await api("/api/fit-vault", {
+      method: "POST",
+      body: JSON.stringify({
+        relaxed_top_size: document.getElementById("fvRelaxed").value,
+        slim_top_size: document.getElementById("fvSlim").value,
+        bottom_waist: document.getElementById("fvWaist").value,
+      }),
+    });
+    document.getElementById("fitModal").classList.add("hidden");
+    await loadFitVault();
+    await runStylistQuery();
+    showToast("Fit Vault updated & outfits refreshed!");
+  });
 }
 
-/* CATALOG & DROP CLUB */
+/* CATALOG & WISHLIST */
 async function loadCatalogAndDrops() {
   const data = await api(`/api/catalog?hub_id=${state.activeHubId}&reserve_one=${state.reserveOne ? 1 : 0}`);
   state.catalog = data.products;
@@ -256,87 +287,159 @@ async function loadCatalogAndDrops() {
   renderCatalogGrid();
 
   const drops = state.catalog.filter((p) => p.is_drop_exclusive);
-  document.getElementById("dropClubList").innerHTML = drops
-    .map(
-      (p) => `
-    <div class="drop-row">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div style="width:54px; flex-shrink:0;">${renderGarmentSVG(p, 52)}</div>
-        <div style="flex:1;">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${p.name}</strong>
-            <strong>&#8377;${p.price}</strong>
-          </div>
-          <div style="color:#66635E; font-size:11px;">${p.color_name} &bull; ${p.fabric} &bull; ${p.drop_label}</div>
-          <div style="margin-top:5px; display:flex; gap:6px;">
-            <button class="btn-outline add-drop-bag" style="padding:4px 9px; font-size:11px;" data-sku="${p.sku_id}">Add to Bag</button>
-            <button class="btn-outline try-drop-vton" style="padding:4px 9px; font-size:11px;" data-sku="${p.sku_id}" data-cat="${p.category}">Try On</button>
-          </div>
+  document.getElementById("dropClubList").innerHTML = drops.map((p) => `
+    <div class="bag-item">
+      <img src="${p.image_url}" alt="${p.name}" />
+      <div style="flex:1;">
+        <div style="font-size:12.5px; font-weight:700;">${p.name}</div>
+        <div style="font-size:11px; color:#6A6660;">${p.drop_label} &middot; &#8377;${p.price}</div>
+        <div style="display:flex; gap:6px; margin-top:5px;">
+          <button class="btn-outline add-drop-btn" style="padding:3px 8px; font-size:11px;" data-sku="${p.sku_id}">Add</button>
+          <button class="btn-outline try-drop-btn" style="padding:3px 8px; font-size:11px;" data-sku="${p.sku_id}" data-cat="${p.category}">Try On</button>
         </div>
       </div>
-    </div>`
-    )
-    .join("");
-
-  document.querySelectorAll(".add-drop-bag").forEach((b) => {
-    b.addEventListener("click", () => addSkuToBag(b.dataset.sku));
-  });
-  document.querySelectorAll(".try-drop-vton").forEach((b) => {
-    b.addEventListener("click", () => sendSkuToVton(b.dataset.sku, b.dataset.cat));
-  });
+    </div>
+  `).join("");
+  document.querySelectorAll(".add-drop-btn").forEach((b) => b.addEventListener("click", () => addSkuToBag(b.dataset.sku)));
+  document.querySelectorAll(".try-drop-btn").forEach((b) => b.addEventListener("click", () => sendSkuToVton(b.dataset.sku, b.dataset.cat)));
 }
 
 function renderCatalogGrid() {
-  const filtered = state.catalog.filter((p) => {
-    if (p.category === "basic") return false;
-    if (state.activeCat === "all") return true;
-    if (state.activeCat === "drops") return p.is_drop_exclusive;
-    if (state.activeCat === "footwear_acc") return p.category === "footwear" || p.category === "accessory";
-    return p.category === state.activeCat;
-  });
+  let list = state.catalog.filter((p) => p.category !== "basic");
+  if (state.activeCat === "drops") list = list.filter((p) => p.is_drop_exclusive);
+  else if (state.activeCat === "footwear_acc") list = list.filter((p) => p.category === "footwear" || p.category === "accessory");
+  else if (state.activeCat !== "all") list = list.filter((p) => p.category === state.activeCat);
+
+  if (state.rackQuery) list = list.filter((p) => `${p.name} ${p.fabric} ${p.color_name}`.toLowerCase().includes(state.rackQuery));
+  list = list.filter((p) => p.price <= state.maxPrice);
+  if (state.fitFilter !== "all") list = list.filter((p) => p.fit_type === state.fitFilter);
+
+  if (state.sortBy === "price_asc") list.sort((a, b) => a.price - b.price);
+  else if (state.sortBy === "price_desc") list.sort((a, b) => b.price - a.price);
+  else if (state.sortBy === "drops") list.sort((a, b) => Number(b.is_drop_exclusive) - Number(a.is_drop_exclusive));
 
   const grid = document.getElementById("catalogGrid");
-  grid.innerHTML = filtered
-    .map((p) => {
-      const sizes = Object.keys(p.sizes);
-      const chosenSize = state.selectedSizes[p.sku_id] && sizes.includes(state.selectedSizes[p.sku_id]) ? state.selectedSizes[p.sku_id] : sizes[0];
-      state.selectedSizes[p.sku_id] = chosenSize;
-      return `
-      <div class="prod-card">
-        <div>
-          <div class="prod-img-box">
-            ${p.is_drop_exclusive ? `<span class="drop-badge">EARLY DROP</span>` : ""}
-            ${renderGarmentSVG(p, 128)}
-          </div>
-          <div style="margin-top:8px;">
-            <div class="prod-title">${p.name}</div>
-            <div class="prod-meta">${p.color_name} &bull; ${p.fit_type} Fit &bull; ${p.fabric}</div>
-            <div class="prod-price">&#8377;${p.price.toLocaleString()}</div>
-          </div>
-          <div class="size-chips">
-            ${sizes.map((sz) => `<button class="sz-chip ${sz === chosenSize ? "sel" : ""}" data-sku="${p.sku_id}" data-sz="${sz}">${sz}</button>`).join("")}
-          </div>
-        </div>
-        <div class="prod-actions">
-          <button class="btn-outline cat-vton-btn" style="flex:1; padding:7px 8px; font-size:11.5px;" data-sku="${p.sku_id}" data-cat="${p.category}">Try On</button>
-          <button class="btn-black cat-bag-btn" style="flex:1.2; padding:7px 8px; font-size:11.5px;" data-sku="${p.sku_id}">Add to Bag</button>
-        </div>
-      </div>`;
-    })
-    .join("");
+  if (!list.length) {
+    grid.innerHTML = `<div class="notice-strip">No pieces match these filters. Try increasing Max Price or clearing search.</div>`;
+    return;
+  }
 
-  grid.querySelectorAll(".sz-chip").forEach((c) => {
-    c.addEventListener("click", () => {
-      state.selectedSizes[c.dataset.sku] = c.dataset.sz;
-      renderCatalogGrid();
+  grid.innerHTML = list.map((p) => {
+    const sizes = Object.keys(p.sizes);
+    const saved = state.wishlist.includes(p.sku_id);
+    return `
+    <div class="prod-card">
+      <div class="prod-media qv-trigger" data-sku="${p.sku_id}">
+        <img src="${p.image_url}" alt="${p.name}" loading="lazy" />
+        ${p.is_drop_exclusive ? `<span class="badge-drop">EARLY DROP</span>` : ""}
+        <button class="wish-icon ${saved ? "saved" : ""}" data-wish="${p.sku_id}" title="Save to Wishlist">${saved ? "&#9829;" : "&#9825;"}</button>
+        <div class="quick-add-bar" onclick="event.stopPropagation()">
+          ${sizes.map((sz) => `<button class="q-sz" data-sku="${p.sku_id}" data-sz="${sz}" title="Quick add size ${sz}">+${sz}</button>`).join("")}
+        </div>
+      </div>
+      <div class="prod-info">
+        <div>
+          <div class="prod-title qv-trigger" data-sku="${p.sku_id}">${p.name}</div>
+          <div class="prod-sub">${p.color_name} &middot; ${p.fit_type} &middot; ${p.fabric}</div>
+        </div>
+        <div class="prod-foot">
+          <span class="prod-price">&#8377;${p.price.toLocaleString()}</span>
+          <button class="btn-outline try-card-btn" style="padding:4px 9px; font-size:11px;" data-sku="${p.sku_id}" data-cat="${p.category}">Try On</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  grid.querySelectorAll(".qv-trigger").forEach((el) => el.addEventListener("click", () => openQuickView(el.dataset.sku)));
+  grid.querySelectorAll(".wish-icon").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); toggleWishlist(b.dataset.wish); }));
+  grid.querySelectorAll(".q-sz").forEach((b) => b.addEventListener("click", () => { addSkuToBag(b.dataset.sku, b.dataset.sz); openBag(); }));
+  grid.querySelectorAll(".try-card-btn").forEach((b) => b.addEventListener("click", () => sendSkuToVton(b.dataset.sku, b.dataset.cat)));
+}
+
+function openQuickView(skuId) {
+  const p = state.catalog.find((x) => x.sku_id === skuId);
+  if (!p) return;
+  const sizes = Object.keys(p.sizes);
+  let chosen = sizes[0];
+  const body = document.getElementById("qvBody");
+  body.innerHTML = `
+    <div class="qv-grid">
+      <img src="${p.image_url}" alt="${p.name}" class="qv-img" />
+      <div>
+        <span class="sub-kicker">${p.is_drop_exclusive ? p.drop_label : "IN STOCK AT STORE HUB"}</span>
+        <h2>${p.name}</h2>
+        <div style="font-size:18px; font-weight:800; margin:6px 0;">&#8377;${p.price.toLocaleString()}</div>
+        <p class="muted-p">${p.style_note}</p>
+        <div class="notice-strip" style="margin:12px 0;">
+          <strong>Fabric:</strong> ${p.fabric} (${p.gsm} GSM) &middot; <strong>Fit:</strong> ${p.fit_type} &middot; <strong>Color:</strong> ${p.color_name}
+        </div>
+        <label class="ctrl-lbl">Select Live Store Size</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;" id="qvSizes">
+          ${sizes.map((s, i) => `<button class="soft-pill qv-sz ${i === 0 ? "active-qv" : ""}" data-sz="${s}" style="${i === 0 ? "background:#121212;color:#fff;" : ""}">${s} (${p.sizes[s]} left)</button>`).join("")}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="qvAddBtn" class="btn-solid" style="flex:1;">Add to Bag (60m)</button>
+          <button id="qvTryBtn" class="btn-outline">Try On Me</button>
+        </div>
+      </div>
+    </div>
+  `;
+  body.querySelectorAll(".qv-sz").forEach((b) => {
+    b.addEventListener("click", () => {
+      chosen = b.dataset.sz;
+      body.querySelectorAll(".qv-sz").forEach((x) => { x.style.background = ""; x.style.color = ""; });
+      b.style.background = "#121212";
+      b.style.color = "#FFFFFF";
     });
   });
-  grid.querySelectorAll(".cat-bag-btn").forEach((b) => {
-    b.addEventListener("click", () => addSkuToBag(b.dataset.sku, state.selectedSizes[b.dataset.sku]));
+  document.getElementById("qvAddBtn").addEventListener("click", () => {
+    addSkuToBag(p.sku_id, chosen);
+    document.getElementById("quickViewModal").classList.add("hidden");
+    openBag();
   });
-  grid.querySelectorAll(".cat-vton-btn").forEach((b) => {
-    b.addEventListener("click", () => sendSkuToVton(b.dataset.sku, b.dataset.cat));
+  document.getElementById("qvTryBtn").addEventListener("click", () => {
+    document.getElementById("quickViewModal").classList.add("hidden");
+    sendSkuToVton(p.sku_id, p.category);
   });
+  document.getElementById("quickViewModal").classList.remove("hidden");
+}
+
+function toggleWishlist(skuId) {
+  const idx = state.wishlist.indexOf(skuId);
+  if (idx >= 0) state.wishlist.splice(idx, 1);
+  else state.wishlist.push(skuId);
+  localStorage.setItem("snitch_wishlist", JSON.stringify(state.wishlist));
+  updateWishlistBadge();
+  renderCatalogGrid();
+  showToast(idx >= 0 ? "Removed from Wishlist" : "Saved to Wishlist");
+}
+
+function updateWishlistBadge() {
+  document.getElementById("wishCount").textContent = String(state.wishlist.length);
+}
+
+function renderWishlistDrawer() {
+  const wrap = document.getElementById("wishItemsWrap");
+  const items = state.catalog.filter((p) => state.wishlist.includes(p.sku_id));
+  if (!items.length) {
+    wrap.innerHTML = `<div class="notice-strip">Your wishlist is empty. Tap &hearts; on any piece to save it for tonight!</div>`;
+    return;
+  }
+  wrap.innerHTML = items.map((p) => `
+    <div class="bag-item">
+      <img src="${p.image_url}" alt="${p.name}" />
+      <div style="flex:1;">
+        <div style="font-size:12.5px; font-weight:700;">${p.name}</div>
+        <div style="font-size:11.5px; color:#6A6660;">&#8377;${p.price}</div>
+        <div style="display:flex; gap:6px; margin-top:5px;">
+          <button class="btn-solid w-add" style="padding:4px 9px; font-size:11px;" data-sku="${p.sku_id}">Move to Bag</button>
+          <button class="btn-outline w-rm" style="padding:4px 9px; font-size:11px;" data-sku="${p.sku_id}">Remove</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+  wrap.querySelectorAll(".w-add").forEach((b) => b.addEventListener("click", () => { addSkuToBag(b.dataset.sku); closeWishlist(); openBag(); }));
+  wrap.querySelectorAll(".w-rm").forEach((b) => b.addEventListener("click", () => { toggleWishlist(b.dataset.sku); renderWishlistDrawer(); }));
 }
 
 /* AI STYLIST LOOKBOOKS */
@@ -344,114 +447,82 @@ async function runStylistQuery() {
   const query = document.getElementById("stylistInput").value.trim() || "I need a complete outfit for a college farewell under 2500";
   const res = await api("/api/stylist/query", {
     method: "POST",
-    body: JSON.stringify({
-      query,
-      hub_id: state.activeHubId,
-      visual_preset: state.visualPreset || null,
-      reserve_one: state.reserveOne,
-    }),
+    body: JSON.stringify({ query, hub_id: state.activeHubId, visual_preset: state.visualPreset || null, reserve_one: state.reserveOne }),
   });
 
   const it = res.intent;
-  document.getElementById("stylistMetaLine").textContent =
-    `Showing ${res.outfits.length} complete ${it.occasion} outfits <= ₹${it.budget_max.toLocaleString()} in stock at ${res.hub.name} (${res.hub.base_eta_mins} mins)`;
+  document.getElementById("stylistMetaLine").textContent = `${res.outfits.length} COMPLETE ${it.occasion.toUpperCase()} LOOKS <= ₹${it.budget_max.toLocaleString()} AT ${res.hub.name.toUpperCase()}`;
 
   const wrap = document.getElementById("stylistResults");
   if (!res.outfits.length) {
-    wrap.innerHTML = `<div class="look-card">No complete look found under ₹${it.budget_max}. Try increasing budget or resetting filters.</div>`;
+    wrap.innerHTML = `<div class="look-card">No complete outfit matched under ₹${it.budget_max}. Try raising budget or resetting.</div>`;
     return;
   }
 
-  wrap.innerHTML = res.outfits
-    .map((lk) => {
-      const pieces = [lk.top, lk.bottom, lk.addon].filter(Boolean);
-      return `
-      <div class="look-card">
-        <div>
-          <div class="look-top">
-            <div>
-              <span class="kicker">${it.occasion.toUpperCase()} EDIT &bull; ${lk.eta_mins} MIN DELIVERY</span>
-              <h3>${lk.title}</h3>
-            </div>
-            <span class="look-price-badge">&#8377;${lk.total_price.toLocaleString()}</span>
+  wrap.innerHTML = res.outfits.map((lk) => {
+    const pieces = [lk.top, lk.bottom, lk.addon].filter(Boolean);
+    return `
+    <div class="look-card">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <span class="sub-kicker">${it.occasion.toUpperCase()} &middot; ${lk.eta_mins} MIN DELIVERY</span>
+            <h3>${lk.title}</h3>
           </div>
-
-          <div class="look-visual-strip" style="margin-top:10px;">
-            ${pieces
-              .map(
-                (pc) => `
-              <div class="look-piece-mini">
-                ${renderGarmentSVG(pc, 84)}
-                <div class="p-name">${pc.name}</div>
-                <div class="p-sub">Size ${pc.recommended_size} &bull; &#8377;${pc.price}</div>
-              </div>`
-              )
-              .join("")}
-          </div>
-
-          <div class="look-rationale" style="margin-top:10px;">
-            <strong>Stylist Note:</strong> ${lk.rationale}
-          </div>
+          <strong style="font-size:15px; white-space:nowrap;">&#8377;${lk.total_price.toLocaleString()}</strong>
         </div>
 
-        <div class="look-footer">
-          <div class="try2fit-tag">
-            ${lk.try2fit_eligible && lk.backup_top_size ? `✓ Eligible for FREE Try-2-Fit (add ₹0 Size ${lk.backup_top_size} backup at door)` : "✓ In stock at nearest Snitch store"}
-          </div>
-          <div class="look-btns">
-            <button class="btn-outline look-vton-btn" data-top="${lk.top.sku_id}" data-bot="${lk.bottom.sku_id}">Try On My Photo</button>
-            <button class="btn-black look-bag-btn" style="flex:1;" data-look='${JSON.stringify(lk).replace(/'/g, "&apos;")}'>Add Outfit to Bag (&#8377;${lk.total_price.toLocaleString()})</button>
-          </div>
+        <div class="look-photos" style="margin-top:10px;">
+          ${pieces.map((pc) => `
+            <div class="look-thumb qv-look" data-sku="${pc.sku_id}">
+              <img src="${pc.image_url}" alt="${pc.name}" />
+              <div class="t-name">${pc.name}</div>
+              <div class="t-sub">Size ${pc.recommended_size} &middot; &#8377;${pc.price}</div>
+            </div>`).join("")}
         </div>
-      </div>`;
-    })
-    .join("");
 
-  wrap.querySelectorAll(".look-vton-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.getElementById("vtonTopSelect").value = b.dataset.top;
-      document.getElementById("vtonBotSelect").value = b.dataset.bot;
-      document.getElementById("vtonOutSelect").value = "";
-      switchTab("vton");
-      renderVton();
-    });
-  });
+        <div class="look-note" style="margin-top:10px;">
+          <strong>Stylist Note:</strong> ${lk.rationale}
+        </div>
+      </div>
 
-  wrap.querySelectorAll(".look-bag-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      const lk = JSON.parse(b.dataset.look);
-      [lk.top, lk.bottom, lk.addon].filter(Boolean).forEach((pc) => {
-        state.bag.push({
-          sku_id: pc.sku_id,
-          name: pc.name,
-          category: pc.category,
-          color_hex: pc.color_hex,
-          color_name: pc.color_name,
-          size: pc.recommended_size,
-          price: pc.price,
-        });
-      });
-      if (lk.backup_top_size) state.backupSizeChoice = lk.backup_top_size;
-      updateBagBadge();
-      openBag();
+      <div>
+        <div style="font-size:11px; font-weight:700; color:#166534; margin-bottom:8px;">
+          ${lk.try2fit_eligible && lk.backup_top_size ? `&#10003; Includes FREE Try-2-Fit backup Size ${lk.backup_top_size} at doorstep` : "&#10003; Live stock verified"}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-outline look-vton-btn" data-top="${lk.top.sku_id}" data-bot="${lk.bottom.sku_id}">Try On Me</button>
+          <button class="btn-solid look-bag-btn" style="flex:1;" data-look='${JSON.stringify(lk).replace(/'/g, "&apos;")}'>Add Full Look (&#8377;${lk.total_price.toLocaleString()})</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  wrap.querySelectorAll(".qv-look").forEach((el) => el.addEventListener("click", () => openQuickView(el.dataset.sku)));
+  wrap.querySelectorAll(".look-vton-btn").forEach((b) => b.addEventListener("click", () => {
+    document.getElementById("vtonTopSelect").value = b.dataset.top;
+    document.getElementById("vtonBotSelect").value = b.dataset.bot;
+    document.getElementById("vtonOutSelect").value = "";
+    switchTab("vton");
+    renderVton();
+  }));
+  wrap.querySelectorAll(".look-bag-btn").forEach((b) => b.addEventListener("click", () => {
+    const lk = JSON.parse(b.dataset.look);
+    [lk.top, lk.bottom, lk.addon].filter(Boolean).forEach((pc) => {
+      state.bag.push({ sku_id: pc.sku_id, name: pc.name, category: pc.category, image_url: pc.image_url, size: pc.recommended_size, price: pc.price });
     });
-  });
+    if (lk.backup_top_size) state.backupSizeChoice = lk.backup_top_size;
+    updateBagBadge();
+    openBag();
+  }));
 }
 
-/* SHOPPING BAG & TRY-2-FIT CHECKOUT */
+/* BAG & CHECKOUT */
 function addSkuToBag(skuId, chosenSize = null) {
   const p = state.catalog.find((x) => x.sku_id === skuId);
   if (!p) return;
   const sz = chosenSize || Object.keys(p.sizes)[0] || "M";
-  state.bag.push({
-    sku_id: p.sku_id,
-    name: p.name,
-    category: p.category,
-    color_hex: p.color_hex,
-    color_name: p.color_name,
-    size: sz,
-    price: p.price,
-  });
+  state.bag.push({ sku_id: p.sku_id, name: p.name, category: p.category, image_url: p.image_url, size: sz, price: p.price });
   updateBagBadge();
   showToast(`Added ${p.name} (${sz}) to Bag`);
 }
@@ -463,7 +534,7 @@ function updateBagBadge() {
 function renderBagDrawer() {
   const wrap = document.getElementById("bagItemsWrap");
   if (!state.bag.length) {
-    wrap.innerHTML = `<div class="soft-banner">Your bag is empty. Add a complete look or any piece from the store rack!</div>`;
+    wrap.innerHTML = `<div class="notice-strip">Your bag is empty. Hover any item on the Store Rack to quick-add a size!</div>`;
     document.getElementById("try2FitBox").innerHTML = "";
     document.getElementById("bagSummary").innerHTML = "";
     document.getElementById("placeOrderBtn").disabled = true;
@@ -471,37 +542,25 @@ function renderBagDrawer() {
   }
   document.getElementById("placeOrderBtn").disabled = false;
 
-  wrap.innerHTML = state.bag
-    .map(
-      (it, idx) => `
-    <div class="bag-row">
-      <div style="width:46px; flex-shrink:0;">${renderGarmentSVG(it, 44)}</div>
+  wrap.innerHTML = state.bag.map((it, idx) => `
+    <div class="bag-item">
+      <img src="${it.image_url || `/assets/${it.sku_id}.jpg`}" alt="${it.name}" />
       <div style="flex:1;">
         <div style="font-size:12.5px; font-weight:700;">${it.name}</div>
-        <div style="font-size:11px; color:#66635E;">Size ${it.size} &bull; &#8377;${it.price}</div>
+        <div style="font-size:11px; color:#6A6660;">Size ${it.size} &middot; &#8377;${it.price}</div>
       </div>
-      <button class="close-x remove-bag-item" data-idx="${idx}" style="font-size:18px;">&times;</button>
-    </div>`
-    )
-    .join("");
-
-  wrap.querySelectorAll(".remove-bag-item").forEach((b) => {
-    b.addEventListener("click", () => {
-      state.bag.splice(Number(b.dataset.idx), 1);
-      updateBagBadge();
-      renderBagDrawer();
-    });
-  });
+      <button class="x-close rm-bag" data-idx="${idx}" style="font-size:18px;">&times;</button>
+    </div>
+  `).join("");
+  wrap.querySelectorAll(".rm-bag").forEach((b) => b.addEventListener("click", () => { state.bag.splice(Number(b.dataset.idx), 1); updateBagBadge(); renderBagDrawer(); }));
 
   const subtotal = state.bag.reduce((s, x) => s + x.price, 0);
   const topItem = state.bag.find((x) => x.category === "top" || x.category === "outerwear");
   const sizeSeq = ["S", "M", "L", "XL", "XXL"];
-  let adjSize = "L";
-  if (topItem && sizeSeq.includes(topItem.size)) {
+  if (!state.backupSizeChoice && topItem && sizeSeq.includes(topItem.size)) {
     const idx = sizeSeq.indexOf(topItem.size);
-    adjSize = idx + 1 < sizeSeq.length ? sizeSeq[idx + 1] : sizeSeq[idx - 1];
+    state.backupSizeChoice = idx + 1 < sizeSeq.length ? sizeSeq[idx + 1] : sizeSeq[idx - 1];
   }
-  if (!state.backupSizeChoice) state.backupSizeChoice = adjSize;
 
   const isFree = subtotal >= 1499;
   const tryBox = document.getElementById("try2FitBox");
@@ -510,53 +569,36 @@ function renderBagDrawer() {
       <label style="display:flex; gap:8px; align-items:flex-start; cursor:pointer;">
         <input type="checkbox" id="bagTry2FitChk" ${state.try2FitEnabled ? "checked" : ""} />
         <span>
-          <strong>Try-2-Fit Doorstep Backup (${isFree ? "FREE on ₹1,499+" : "₹49 fee"})</strong><br/>
-          Bring <strong>${topItem.name}</strong> in backup Size
-          <select id="bagBackupSizeSel" style="padding:1px 4px; border-radius:4px;">
-            ${sizeSeq.filter((s) => s !== topItem.size).map((s) => `<option value="${s}" ${s === state.backupSizeChoice ? "selected" : ""}>${s}</option>`).join("")}
-          </select>
-          at ₹0 upfront. Rider waits 7 mins; pay only for kept items!
+          <strong>Try-2-Fit Backup (${isFree ? "FREE on ₹1,499+" : "₹49 fee"})</strong><br/>
+          Bring <strong>${topItem.name}</strong> in Size
+          <select id="bagBackupSizeSel">${sizeSeq.filter((s) => s !== topItem.size).map((s) => `<option value="${s}" ${s === state.backupSizeChoice ? "selected" : ""}>${s}</option>`).join("")}</select>
+          at &#8377;0 upfront. Pay only for what you keep!
         </span>
       </label>
     `;
-    document.getElementById("bagTry2FitChk").addEventListener("change", (e) => {
-      state.try2FitEnabled = e.target.checked;
-      renderBagDrawer();
-    });
-    document.getElementById("bagBackupSizeSel").addEventListener("change", (e) => {
-      state.backupSizeChoice = e.target.value;
-    });
+    document.getElementById("bagTry2FitChk").addEventListener("change", (e) => { state.try2FitEnabled = e.target.checked; renderBagDrawer(); });
+    document.getElementById("bagBackupSizeSel").addEventListener("change", (e) => { state.backupSizeChoice = e.target.value; });
   } else {
-    tryBox.innerHTML = `Add any shirt or overshirt to unlock <strong>Try-2-Fit</strong> backup sizing at your door.`;
+    tryBox.innerHTML = `Add any shirt or overshirt to include a <strong>Try-2-Fit</strong> backup size.`;
   }
 
   const backupPrice = topItem && state.try2FitEnabled ? topItem.price : 0;
-  const convFee = !isFree && topItem && state.try2FitEnabled ? 49 : 0;
-  const holdAmt = subtotal + backupPrice + convFee;
+  const holdAmt = subtotal + backupPrice + (!isFree && topItem && state.try2FitEnabled ? 49 : 0);
   document.getElementById("bagSummary").innerHTML = `
-    <div style="display:flex; justify-content:space-between;"><span>Items Subtotal:</span><strong>&#8377;${subtotal.toLocaleString()}</strong></div>
-    <div style="display:flex; justify-content:space-between;"><span>60-Min Delivery:</span><strong style="color:#166534;">FREE</strong></div>
-    <div style="display:flex; justify-content:space-between;"><span>UPI Pre-Auth Hold (settles kept only):</span><strong>&#8377;${holdAmt.toLocaleString()}</strong></div>
+    <div style="display:flex; justify-content:space-between;"><span>Items Subtotal</span><strong>&#8377;${subtotal.toLocaleString()}</strong></div>
+    <div style="display:flex; justify-content:space-between;"><span>60-Min Store Express</span><strong style="color:#166534;">FREE</strong></div>
+    <div style="display:flex; justify-content:space-between;"><span>UPI Pre-Auth Hold (kept items settled)</span><strong>&#8377;${holdAmt.toLocaleString()}</strong></div>
   `;
 }
 
 async function placeBagOrder() {
   if (!state.bag.length) return;
   const topItem = state.bag.find((x) => x.category === "top" || x.category === "outerwear");
-  const backup = topItem && state.try2FitEnabled
-    ? { sku_id: topItem.sku_id, name: topItem.name, size: state.backupSizeChoice || "L", price: topItem.price }
-    : null;
-
+  const backup = topItem && state.try2FitEnabled ? { sku_id: topItem.sku_id, name: topItem.name, size: state.backupSizeChoice || "L", price: topItem.price } : null;
   const res = await api("/api/orders/checkout", {
     method: "POST",
-    body: JSON.stringify({
-      hub_id: state.activeHubId,
-      items: state.bag,
-      try2fit_enabled: Boolean(backup),
-      backup_sku: backup,
-    }),
+    body: JSON.stringify({ hub_id: state.activeHubId, items: state.bag, try2fit_enabled: Boolean(backup), backup_sku: backup }),
   });
-
   state.bag = [];
   state.backupSizeChoice = "";
   updateBagBadge();
@@ -572,9 +614,7 @@ async function loadSquadList() {
   const data = await api("/api/squads");
   const sel = document.getElementById("squadRoomSelect");
   sel.innerHTML = data.rooms.map((r) => `<option value="${r.room_code}">${r.title} (${r.room_code})</option>`).join("");
-  if (data.rooms.length && !data.rooms.some((r) => r.room_code === state.activeRoomCode)) {
-    state.activeRoomCode = data.rooms[0].room_code;
-  }
+  if (data.rooms.length && !data.rooms.some((r) => r.room_code === state.activeRoomCode)) state.activeRoomCode = data.rooms[0].room_code;
   sel.value = state.activeRoomCode;
   await loadSquadDetail(state.activeRoomCode);
 }
@@ -586,67 +626,40 @@ async function loadSquadDetail(code) {
   document.getElementById("squadHeaderTitle").textContent = `${room.title} (${room.room_code})`;
   document.getElementById("squadSummaryBar").textContent = `${hub.name} (${hub.base_eta_mins}m delivery) • ${room.theme} • ${members.length} Friends • Total ₹${squad_total.toLocaleString()}`;
   const link = `${window.location.origin}/?squad=${room.room_code}`;
-  document.getElementById("shareUrlBanner").innerHTML = `<strong>Shareable WhatsApp / Invite Link:</strong> <a href="${link}" style="color:#9A3412; font-weight:700;">${link}</a> — open in a second tab to see real-time sync.`;
+  document.getElementById("shareUrlBanner").innerHTML = `<strong>Shareable Invite Link:</strong> <a href="${link}" style="color:#9A3412; font-weight:700;">${link}</a> (Open in a 2nd browser tab to simulate friends joining)`;
 
   const grid = document.getElementById("squadGrid");
-  grid.innerHTML = members
-    .map((m) => {
-      const ao = m.assigned_outfit;
-      const top = ao?.top;
-      const bot = ao?.bottom;
-      return `
-      <div class="member-look-card">
-        <div class="member-top">
-          <div>
-            <strong>${m.member_name}</strong>
-            <span class="tag-pill ${m.is_host ? "green" : ""}">${m.is_host ? "HOST" : "FRIEND"}</span>
+  grid.innerHTML = members.map((m) => {
+    const ao = m.assigned_outfit;
+    const top = ao?.top;
+    const bot = ao?.bottom;
+    return `
+    <div class="member-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div><strong>${m.member_name}</strong> <span class="tag-badge ${m.is_host ? "green" : ""}">${m.is_host ? "HOST" : "FRIEND"}</span></div>
+        <span class="tag-badge">${m.pay_mode === "split_upi" ? "Split UPI" : "Host Pays"}</span>
+      </div>
+      <div style="font-size:11.5px; color:#6A6660;">Size ${m.top_size}/${m.bottom_size} &middot; ${m.color_pref} &middot; Budget &le; &#8377;${m.budget_max}</div>
+      ${top && bot ? `
+        <div class="look-photos">
+          <div class="look-thumb"><img src="/assets/${top.sku_id}.jpg" alt="${top.name}" /><div class="t-name">${top.name}</div><div class="t-sub">&#8377;${top.price}</div></div>
+          <div class="look-thumb"><img src="/assets/${bot.sku_id}.jpg" alt="${bot.name}" /><div class="t-name">${bot.name}</div><div class="t-sub">&#8377;${bot.price}</div></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong>&#8377;${ao.total.toLocaleString()}</strong>
+          <div style="display:flex; gap:5px;">
+            <button class="soft-pill vote-btn" data-name="${m.member_name}">&hearts; ${m.votes}</button>
+            <button class="soft-pill swap-btn" data-name="${m.member_name}">Swap Look</button>
+            <button class="soft-pill squad-vton-btn" data-top="${top.sku_id}" data-bot="${bot.sku_id}">Try On</button>
           </div>
-          <span class="tag-pill">${m.pay_mode === "split_upi" ? "Split UPI" : "Host Pays"}</span>
         </div>
-        <div style="font-size:11.5px; color:#66635E;">
-          Size ${m.top_size} / ${m.bottom_size} &bull; ${m.color_pref} &bull; Budget &le; &#8377;${m.budget_max}
-        </div>
-        ${
-          top && bot
-            ? `<div class="look-visual-strip">
-                <div class="look-piece-mini">${renderGarmentSVG(top, 74)}<div class="p-name">${top.name}</div><div class="p-sub">&#8377;${top.price}</div></div>
-                <div class="look-piece-mini">${renderGarmentSVG(bot, 74)}<div class="p-name">${bot.name}</div><div class="p-sub">&#8377;${bot.price}</div></div>
-              </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong>&#8377;${ao.total.toLocaleString()}</strong>
-                <div style="display:flex; gap:6px;">
-                  <button class="pill-btn light vote-member-btn" data-name="${m.member_name}">&hearts; ${m.votes}</button>
-                  <button class="pill-btn light swap-member-btn" data-name="${m.member_name}">Swap Look</button>
-                  <button class="pill-btn light squad-vton-btn" data-top="${top.sku_id}" data-bot="${bot.sku_id}">Try On</button>
-                </div>
-              </div>`
-            : `<div class="soft-banner">Waiting for outfit coordination...</div>`
-        }
-      </div>`;
-    })
-    .join("");
+      ` : `<div class="notice-strip">Pending styling...</div>`}
+    </div>`;
+  }).join("");
 
-  grid.querySelectorAll(".vote-member-btn").forEach((b) => {
-    b.addEventListener("click", async () => {
-      await api(`/api/squads/${code}/vote`, { method: "POST", body: JSON.stringify({ member_name: b.dataset.name }) });
-      await loadSquadDetail(code);
-    });
-  });
-  grid.querySelectorAll(".swap-member-btn").forEach((b) => {
-    b.addEventListener("click", async () => {
-      await api(`/api/squads/${code}/swap`, { method: "POST", body: JSON.stringify({ member_name: b.dataset.name }) });
-      await loadSquadDetail(code);
-      showToast(`Swapped ${b.dataset.name}'s look while keeping the squad palette!`);
-    });
-  });
-  grid.querySelectorAll(".squad-vton-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.getElementById("vtonTopSelect").value = b.dataset.top;
-      document.getElementById("vtonBotSelect").value = b.dataset.bot;
-      switchTab("vton");
-      renderVton();
-    });
-  });
+  grid.querySelectorAll(".vote-btn").forEach((b) => b.addEventListener("click", async () => { await api(`/api/squads/${code}/vote`, { method: "POST", body: JSON.stringify({ member_name: b.dataset.name }) }); await loadSquadDetail(code); }));
+  grid.querySelectorAll(".swap-btn").forEach((b) => b.addEventListener("click", async () => { await api(`/api/squads/${code}/swap`, { method: "POST", body: JSON.stringify({ member_name: b.dataset.name }) }); await loadSquadDetail(code); showToast(`Swapped ${b.dataset.name}'s look!`); }));
+  grid.querySelectorAll(".squad-vton-btn").forEach((b) => b.addEventListener("click", () => { document.getElementById("vtonTopSelect").value = b.dataset.top; document.getElementById("vtonBotSelect").value = b.dataset.bot; switchTab("vton"); renderVton(); }));
 }
 
 async function createSquadRoom() {
@@ -663,7 +676,7 @@ async function createSquadRoom() {
   state.activeRoomCode = data.room.room_code;
   document.getElementById("createSquadPanel").classList.add("hidden");
   await loadSquadList();
-  showToast(`Squad Room ${state.activeRoomCode} created!`);
+  showToast(`Created Squad Room ${state.activeRoomCode}`);
 }
 
 async function joinSquadRoom() {
@@ -680,28 +693,19 @@ async function joinSquadRoom() {
   });
   document.getElementById("createSquadPanel").classList.add("hidden");
   await loadSquadDetail(state.activeRoomCode);
-  showToast("Friend added & coordinated non-identical look assigned!");
+  showToast("Friend added & coordinated look assigned!");
 }
 
-async function solveSquad(code) {
-  await api(`/api/squads/${code}/solve`, { method: "POST", body: "{}" });
-  await loadSquadDetail(code);
-  showToast("Squad outfits re-coordinated!");
-}
+async function solveSquad(code) { await api(`/api/squads/${code}/solve`, { method: "POST", body: "{}" }); await loadSquadDetail(code); showToast("Squad looks re-coordinated!"); }
 
 async function checkoutSquad(code) {
   const res = await api(`/api/squads/${code}/checkout`, { method: "POST", body: "{}" });
-  document.getElementById("squadCheckoutResult").innerHTML = `
-    <div class="soft-banner" style="background:#ECFDF5; border-color:#BBF7D0; color:#064E3B; margin-top:14px;">
-      <strong>Squad Order Dispatched (${res.order_id})!</strong> ${res.members_count} coordinated outfits (${res.split_upi_payers} Split UPI, ${res.host_consolidated_items} Host Pay) &bull;
-      Total <strong>&#8377;${res.total_gmv.toLocaleString()}</strong> &bull; Arriving in <strong>${res.eta_mins} mins</strong>.
-    </div>
-  `;
+  document.getElementById("squadCheckoutResult").innerHTML = `<div class="notice-strip" style="background:#ECFDF5;border-color:#BBF7D0;color:#064E3B;margin-top:14px;"><strong>Squad Order Dispatched (${res.order_id})!</strong> ${res.members_count} outfits (${res.split_upi_payers} Split UPI, ${res.host_consolidated_items} Host Pay) &middot; Total <strong>&#8377;${res.total_gmv.toLocaleString()}</strong> &middot; ETA <strong>${res.eta_mins} mins</strong>.</div>`;
   await loadOrders();
-  showToast(`Squad order ${res.order_id} on the way!`);
+  showToast(`Squad order ${res.order_id} dispatched!`);
 }
 
-/* SNITCH MIRROR (VTON) */
+/* VIRTUAL TRY-ON */
 function populateVtonSelects() {
   const tops = state.catalog.filter((p) => p.category === "top");
   const bots = state.catalog.filter((p) => p.category === "bottom");
@@ -730,16 +734,13 @@ async function renderVton() {
         bottom_sku: document.getElementById("vtonBotSelect").value,
         outerwear_sku: document.getElementById("vtonOutSelect").value || null,
         user_photo_b64: state.vtonPhotoB64,
-        sample_label: document.getElementById("vtonSampleSelect").value,
+        sample_label: state.vtonSampleModel,
       }),
     });
     state.lastVtonA = res;
-    document.getElementById("vtonPreviewA").innerHTML = res.preview_data_url
-      ? `<img src="${res.preview_data_url}" alt="Virtual Try-On Look A" />`
-      : `<div>${res.top?.name || ""} + ${res.bottom?.name || ""}</div>`;
-    const names = [res.top?.name, res.outerwear?.name, res.bottom?.name].filter(Boolean).join(" + ");
-    document.getElementById("vtonMetaA").innerHTML = `<strong>${names}</strong>`;
-    document.getElementById("vtonStatusStrip").textContent = `${res.visual_disclaimer} (Session ${res.session_id} • 24h auto-purge active)`;
+    document.getElementById("vtonPreviewA").innerHTML = res.preview_data_url ? `<img src="${res.preview_data_url}" alt="Virtual Try-On Look A" />` : `<div>Preview ready</div>`;
+    document.getElementById("vtonMetaA").innerHTML = `<strong>${[res.top?.name, res.outerwear?.name, res.bottom?.name].filter(Boolean).join(" + ")}</strong>`;
+    document.getElementById("vtonStatusStrip").textContent = `${res.visual_disclaimer} (Session ${res.session_id})`;
   } catch (err) {
     showToast(err.message);
   }
@@ -749,7 +750,7 @@ function pinLookB() {
   if (!state.lastVtonA) return showToast("Generate Look A first!");
   document.getElementById("vtonPreviewB").innerHTML = document.getElementById("vtonPreviewA").innerHTML;
   document.getElementById("vtonMetaB").innerHTML = document.getElementById("vtonMetaA").innerHTML;
-  showToast("Pinned as Look B — swap pieces and render Look A to compare!");
+  showToast("Pinned Look A to Look B — swap pieces and render again to compare!");
 }
 
 async function purgeVton() {
@@ -758,7 +759,7 @@ async function purgeVton() {
   document.getElementById("vtonFileInput").value = "";
   document.getElementById("vtonPreviewA").textContent = "All uploaded photos deleted (DPDP compliant).";
   document.getElementById("vtonPreviewB").textContent = "Cleared.";
-  showToast("Your uploaded photos were deleted.");
+  showToast("Uploaded photos deleted.");
 }
 
 function addVtonLookToBag() {
@@ -771,92 +772,75 @@ function addVtonLookToBag() {
   openBag();
 }
 
-/* OPS, QR BRIDGE, ORDERS & STRATEGY CONSOLE */
+/* ORDERS, QR BRIDGE & STRATEGY CONSOLE */
 async function scanQrBridge(partner) {
   const res = await api("/api/qr-bridge/scan", {
     method: "POST",
     body: JSON.stringify({ partner, city: state.hubs.find((h) => h.hub_id === state.activeHubId)?.city || "Bengaluru" }),
   });
-  document.getElementById("qrScanResult").innerHTML = `<strong>${res.partner} QR Style Pass Scanned:</strong> Customer onboarded at ₹${res.cac_inr} CAC (0% coupon). Unlocked ${res.unlocked.join(", ")}.`;
+  document.getElementById("qrScanResult").innerHTML = `<strong>${res.partner} QR Style Pass Scanned:</strong> Onboarded at ₹${res.cac_inr} CAC (0% coupon). Unlocked ${res.unlocked.join(", ")}.`;
   showToast(`${partner} QR Style Pass unlocked 1P Fit Vault!`);
 }
 
 async function toggleMonsoon() {
-  const res = await api("/api/hubs/toggle-monsoon", {
-    method: "POST",
-    body: JSON.stringify({ hub_id: state.activeHubId }),
-  });
+  const res = await api("/api/hubs/toggle-monsoon", { method: "POST", body: JSON.stringify({ hub_id: state.activeHubId }) });
   const idx = state.hubs.findIndex((h) => h.hub_id === state.activeHubId);
   if (idx >= 0) state.hubs[idx] = res.hub;
   updateHubBar();
-  showToast(`Monsoon Rain-Shield ${res.hub.monsoon_active ? "enabled (2.5 km)" : "cleared (4.0 km)"}`);
+  showToast(`Monsoon Rain-Shield ${res.hub.monsoon_active ? "ACTIVE (2.5 km)" : "Normal (4.0 km)"}`);
 }
 
 async function loadOrders() {
   const data = await api("/api/orders");
-  document.getElementById("ordersList").innerHTML = data.orders
-    .map(
-      (o) => `
+  const stages = ["PICKING", "DISPATCHED", "DOORSTEP_TRIAL", "COMPLETED"];
+  document.getElementById("ordersList").innerHTML = data.orders.map((o) => {
+    const idx = Math.max(0, stages.indexOf(o.status));
+    return `
     <div class="order-row">
       <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
         <strong>${o.order_id}</strong>
-        <span class="tag-pill ${o.status === "COMPLETED" ? "green" : ""}">${o.status}</span>
+        <span class="tag-badge ${o.status === "COMPLETED" ? "green" : ""}">${o.status}</span>
+      </div>
+      <div class="stepper">
+        ${["1. EBO Pick", "2. 3PL Run", "3. 7m Trial", "4. Settled"].map((lbl, i) => `<div class="step-seg ${i <= idx ? "done" : ""}">${lbl}</div>`).join("")}
       </div>
       <div>${o.items.map((i) => `${i.name} (${i.size})`).join(" + ")}</div>
       ${o.backup_sku ? `<div style="color:#9A3412; font-size:11px; margin-top:2px;">+ Try-2-Fit Backup: ${o.backup_sku.name || o.backup_sku.sku_id} (${o.backup_sku.size})</div>` : ""}
-      <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="color:#66635E;">Hold ₹${o.upi_hold_amount} &bull; Settled <strong>₹${o.settled_amount}</strong></span>
-        ${
-          o.status === "DOORSTEP_TRIAL"
-            ? `<div style="display:flex; gap:6px;">
-                <button class="btn-black settle-btn" style="padding:4px 9px; font-size:11px;" data-id="${o.order_id}" data-out="keep_primary">Keep Primary</button>
-                <button class="btn-outline settle-btn" style="padding:4px 9px; font-size:11px;" data-id="${o.order_id}" data-out="keep_backup">Swap Backup</button>
-              </div>`
-            : ""
-        }
+      <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span style="color:#6A6660;">Hold &#8377;${o.upi_hold_amount} &middot; Settled <strong>&#8377;${o.settled_amount}</strong></span>
+        <div style="display:flex; gap:5px;">
+          ${o.status === "PICKING" || o.status === "DISPATCHED" ? `<button class="btn-outline adv-btn" style="padding:4px 9px; font-size:11px;" data-id="${o.order_id}">Next Stage &rarr;</button>` : ""}
+          ${o.status === "DOORSTEP_TRIAL" ? `
+            <button class="btn-solid settle-btn" style="padding:4px 9px; font-size:11px;" data-id="${o.order_id}" data-out="keep_primary">Keep Primary</button>
+            <button class="btn-outline settle-btn" style="padding:4px 9px; font-size:11px;" data-id="${o.order_id}" data-out="keep_backup">Swap Backup</button>
+          ` : ""}
+        </div>
       </div>
-    </div>`
-    )
-    .join("");
+    </div>`;
+  }).join("");
 
-  document.querySelectorAll(".settle-btn").forEach((b) => {
-    b.addEventListener("click", async () => {
-      const res = await api(`/api/orders/${b.dataset.id}/settle`, {
-        method: "POST",
-        body: JSON.stringify({ outcome: b.dataset.out }),
-      });
-      await loadOrders();
-      await loadCatalogAndDrops();
-      await loadFitVault();
-      showToast(`Settled ₹${res.order.settled_amount} via UPI & restocked return to store!`);
-    });
-  });
+  document.querySelectorAll(".adv-btn").forEach((b) => b.addEventListener("click", async () => {
+    await api(`/api/orders/${b.dataset.id}/advance`, { method: "POST", body: "{}" });
+    await loadOrders();
+    showToast(`Order ${b.dataset.id} advanced!`);
+  }));
+  document.querySelectorAll(".settle-btn").forEach((b) => b.addEventListener("click", async () => {
+    const res = await api(`/api/orders/${b.dataset.id}/settle`, { method: "POST", body: JSON.stringify({ outcome: b.dataset.out }) });
+    await loadOrders();
+    await loadCatalogAndDrops();
+    await loadFitVault();
+    showToast(`Settled ₹${res.order.settled_amount} via UPI & restocked return to EBO!`);
+  }));
 }
 
 async function loadMetrics() {
   const m = await api("/api/metrics");
   const lc = m.live_session_counters;
   document.getElementById("execKpiRow").innerHTML = `
-    <div class="kpi-box">
-      <div class="lbl">North Star Share (12M)</div>
-      <div class="val" style="color:#166534;">${m.north_star.baseline_share_pct}% &rarr; ${m.north_star.target_m12_share_pct}%</div>
-      <div class="sub">${m.north_star.y1_total_orders.toLocaleString()} Y1 orders &bull; ₹${m.north_star.y1_gmv_cr} Cr GMV</div>
-    </div>
-    <div class="kpi-box">
-      <div class="lbl">Q-Comm Guardrail</div>
-      <div class="val">+${m.guardrails.qcomm_growth_pct}%</div>
-      <div class="sub">25.5k &rarr; 27.0k/mo | Total +${m.guardrails.total_fast_growth_pct}%</div>
-    </div>
-    <div class="kpi-box">
-      <div class="lbl">CM2 Uplift</div>
-      <div class="val">${m.unit_economics.cm2_multiple}x</div>
-      <div class="sub">₹${m.unit_economics.snitch_now_cm2} (${m.unit_economics.snitch_now_cm2_pct}%) vs ₹${m.unit_economics.qcomm_cm2}</div>
-    </div>
-    <div class="kpi-box">
-      <div class="lbl">Live Store DB Activity</div>
-      <div class="val">${lc.orders_recorded} Orders</div>
-      <div class="sub">GMV ₹${lc.live_gmv_inr.toLocaleString()} &bull; CM2 ₹${lc.live_cm2_inr.toLocaleString()}</div>
-    </div>
+    <div class="kpi-box"><div class="lbl">North Star Share (12M)</div><div class="val" style="color:#166534;">${m.north_star.baseline_share_pct}% &rarr; ${m.north_star.target_m12_share_pct}%</div><div class="sub">${m.north_star.y1_total_orders.toLocaleString()} Y1 orders &middot; ₹${m.north_star.y1_gmv_cr} Cr GMV</div></div>
+    <div class="kpi-box"><div class="lbl">Q-Comm Guardrail</div><div class="val">+${m.guardrails.qcomm_growth_pct}%</div><div class="sub">25.5k &rarr; 27.0k/mo | Total +${m.guardrails.total_fast_growth_pct}%</div></div>
+    <div class="kpi-box"><div class="lbl">CM2 Uplift</div><div class="val">${m.unit_economics.cm2_multiple}x</div><div class="sub">₹${m.unit_economics.snitch_now_cm2} (${m.unit_economics.snitch_now_cm2_pct}%) vs ₹${m.unit_economics.qcomm_cm2}</div></div>
+    <div class="kpi-box"><div class="lbl">Live Store DB</div><div class="val">${lc.orders_recorded} Orders</div><div class="sub">GMV ₹${lc.live_gmv_inr.toLocaleString()} &middot; CM2 ₹${lc.live_cm2_inr.toLocaleString()}</div></div>
   `;
 
   const ms = [
@@ -866,37 +850,20 @@ async function loadMetrics() {
     { lbl: "M9 (+DEL + Squad)", sn: 15.4, qc: 26.6, sh: 36.7 },
     { lbl: "M12 (Full Scale)", sn: 19.95, qc: 27.0, sh: 42.5 },
   ];
-  document.getElementById("execRampChart").innerHTML = ms
-    .map(
-      (r) => `
-    <div class="bar-line">
-      <strong>${r.lbl} (${r.sh}%)</strong>
-      <div class="bar-bg">
-        <div style="width:${(r.sn / 50) * 100}%; background:#166534;"></div>
-        <div style="width:${(r.qc / 50) * 100}%; background:#D97706;"></div>
-      </div>
-      <span>${(r.sn + r.qc).toFixed(1)}k/mo</span>
-    </div>`
-    )
-    .join("");
+  document.getElementById("execRampChart").innerHTML = ms.map((r) => `
+    <div class="bar-line"><strong>${r.lbl} (${r.sh}%)</strong><div class="bar-bg"><div style="width:${(r.sn/50)*100}%;background:#166534;"></div><div style="width:${(r.qc/50)*100}%;background:#D97706;"></div></div><span>${(r.sn+r.qc).toFixed(1)}k/mo</span></div>
+  `).join("");
 
   const b = m.budget_cr;
   document.getElementById("execBudgetAndCm2").innerHTML = [
-    ["Hubs, Pods & Stock", b.hubs_and_stock, "#111111"],
+    ["Hubs, Pods & Stock", b.hubs_and_stock, "#121212"],
     ["QR Bridge & Non-Disc GTM", b.non_discount_gtm, "#166534"],
     ["AI, VTON & POS Tech", b.ai_vton_pos_tech, "#9A3412"],
     ["Pickers, 3PL & Retainers", b.pickers_3pl_retainers, "#57534E"],
     ["Monsoon/Festive Reserve", b.contingency_reserve, "#D97706"],
-  ]
-    .map(
-      ([lbl, amt, col]) => `
-    <div class="bar-line">
-      <span>${lbl}</span>
-      <div class="bar-bg"><div style="width:${(amt / 10) * 100}%; background:${col};"></div></div>
-      <strong>&#8377;${amt.toFixed(2)} Cr</strong>
-    </div>`
-    )
-    .join("") + `<div class="soft-banner">Active Spend: <strong>₹${b.active_total.toFixed(2)} Cr</strong> + Reserve: <strong>₹${b.contingency_reserve.toFixed(2)} Cr</strong> = <strong>₹${b.hard_cap.toFixed(2)} Cr</strong></div>`;
+  ].map(([lbl, amt, col]) => `
+    <div class="bar-line"><span>${lbl}</span><div class="bar-bg"><div style="width:${(amt/10)*100}%;background:${col};"></div></div><strong>&#8377;${amt.toFixed(2)} Cr</strong></div>
+  `).join("") + `<div class="notice-strip" style="margin-top:8px;">Active: <strong>₹${b.active_total.toFixed(2)} Cr</strong> + Reserve: <strong>₹${b.contingency_reserve.toFixed(2)} Cr</strong> = <strong>₹${b.hard_cap.toFixed(2)} Cr</strong></div>`;
 }
 
 window.addEventListener("DOMContentLoaded", init);
